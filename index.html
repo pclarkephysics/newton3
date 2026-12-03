@@ -1,0 +1,4062 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>St Romero's Newton's 3rd Law | OCR A Level Physics</title>
+  <style>
+    /* ==========================================================================
+       CSS VARIABLES & THEME DEFINITIONS (ST ROMERO'S RED & BLACK PALETTE)
+       ========================================================================== */
+    :root {
+      --school-red: #C8102E;
+      --school-red-hover: #A30C24;
+      --school-red-glow: rgba(200, 16, 46, 0.35);
+      --school-red-tint: rgba(200, 16, 46, 0.14);
+
+      --success: #10B981;
+      --success-bg: rgba(16, 185, 129, 0.14);
+      --success-border: rgba(16, 185, 129, 0.45);
+
+      --error: #EF4444;
+      --error-bg: rgba(239, 68, 68, 0.15);
+      --error-border: rgba(239, 68, 68, 0.5);
+
+      --warning: #F59E0B;
+      --warning-bg: rgba(245, 158, 11, 0.14);
+
+      --vec-a: #EF4444; /* Force A - Scarlet Red */
+      --vec-b: #3B82F6; /* Force B - Electric Blue */
+      --vec-c: #10B981; /* Force C - Emerald */
+      --vec-d: #F59E0B; /* Force D - Amber */
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg-primary: #0D0D10;
+      --bg-secondary: #16161B;
+      --bg-tertiary: #1F1F27;
+      --bg-elevated: #262630;
+      --text-primary: #F8F9FA;
+      --text-secondary: #B4B4C0;
+      --text-muted: #7E7E8F;
+      --border-color: #2E2E3A;
+      --diagram-bg: #121217;
+      --diagram-stroke: #E4E4E7;
+      --diagram-fill: #27272A;
+      --diagram-subtle: #3F3F46;
+      --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    [data-theme="light"] {
+      --bg-primary: #F4F5F7;
+      --bg-secondary: #FFFFFF;
+      --bg-tertiary: #F8F9FA;
+      --bg-elevated: #ECEEF2;
+      --text-primary: #111115;
+      --text-secondary: #3F3F46;
+      --text-muted: #6B7280;
+      --border-color: #DCDFE6;
+      --diagram-bg: #FFFFFF;
+      --diagram-stroke: #18181B;
+      --diagram-fill: #E4E4E7;
+      --diagram-subtle: #A1A1AA;
+      --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Classroom Projection Mode Overrides */
+    body.classroom-mode {
+      font-size: 18px;
+    }
+
+    body.classroom-mode .main-container {
+      max-width: 1380px;
+    }
+
+    body.classroom-mode .diagram-panel svg {
+      max-width: 680px;
+    }
+
+    body.classroom-mode .option-btn {
+      font-size: 1.08rem;
+      padding: 1rem 1.2rem;
+    }
+
+    body.classroom-mode .legend-item {
+      font-size: 1rem;
+    }
+
+    /* ==========================================================================
+       RESET & BASE STYLES
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+    }
+
+    /* ==========================================================================
+       VISUAL FEEDBACK OVERLAYS (FIREWORKS CANVAS & RED SCREEN FLASH)
+       ========================================================================== */
+    #fireworks-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    #red-flash-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9998;
+      background: radial-gradient(circle at center, transparent 35%, rgba(220, 38, 38, 0.55) 100%);
+      opacity: 0;
+      transition: opacity 0.15s ease-out;
+    }
+
+    #red-flash-overlay.active {
+      opacity: 1;
+    }
+
+    @keyframes screenShake {
+      0%, 100% { transform: translateX(0); }
+      15% { transform: translateX(-10px); }
+      30% { transform: translateX(10px); }
+      45% { transform: translateX(-8px); }
+      60% { transform: translateX(8px); }
+      75% { transform: translateX(-4px); }
+      90% { transform: translateX(4px); }
+    }
+
+    .shake-animation {
+      animation: screenShake 0.45s ease-in-out;
+    }
+
+    /* ==========================================================================
+       HEADER & NAVIGATION
+       ========================================================================== */
+    .app-header {
+      background: linear-gradient(135deg, #111115 0%, #1C0A0E 65%, #2D0910 100%);
+      border-bottom: 3px solid var(--school-red);
+      color: #FFFFFF;
+      padding: 0.95rem 1.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .header-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    .crest-logo {
+      width: 46px;
+      height: 46px;
+      flex-shrink: 0;
+    }
+
+    .brand-titles h1 {
+      font-size: 1.32rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+      line-height: 1.2;
+    }
+
+    .brand-titles span {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #FCA5A5;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+    }
+
+    .control-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+      padding: 0.48rem 0.85rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: var(--transition);
+    }
+
+    .control-btn:hover {
+      background: var(--school-red);
+      border-color: var(--school-red);
+    }
+
+    .control-btn.active-toggle {
+      background: var(--school-red);
+      border-color: #FFFFFF;
+      box-shadow: 0 0 12px var(--school-red-glow);
+    }
+
+    .control-btn.muted {
+      opacity: 0.7;
+      border-style: dashed;
+    }
+
+    .classroom-shortcut-bar {
+      display: none;
+      background-color: #1F1215;
+      border-bottom: 1px solid var(--school-red);
+      color: #FECACA;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.45rem 1.5rem;
+      text-align: center;
+    }
+
+    body.classroom-mode .classroom-shortcut-bar {
+      display: block;
+    }
+
+    .kbd-key {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 4px;
+      padding: 0.05rem 0.4rem;
+      font-family: monospace;
+      color: #FFFFFF;
+      margin: 0 0.15rem;
+    }
+
+    /* Navigation Tabs */
+    .nav-bar {
+      background-color: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-color);
+      padding: 0 1.5rem;
+    }
+
+    .nav-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      display: flex;
+      gap: 0.35rem;
+      overflow-x: auto;
+    }
+
+    .nav-tab {
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      color: var(--text-secondary);
+      padding: 0.9rem 1.15rem;
+      font-size: 0.93rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      transition: var(--transition);
+    }
+
+    .nav-tab:hover {
+      color: var(--text-primary);
+      background-color: var(--school-red-tint);
+    }
+
+    .nav-tab.active {
+      color: var(--school-red);
+      border-bottom-color: var(--school-red);
+      background-color: var(--school-red-tint);
+    }
+
+    /* ==========================================================================
+       MAIN CONTAINER & SECTIONS
+       ========================================================================== */
+    .main-container {
+      max-width: 1260px;
+      margin: 1.75rem auto 4rem;
+      padding: 0 1.5rem;
+    }
+
+    .tab-section {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .tab-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1.6rem;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 1.5rem;
+    }
+
+    .section-heading {
+      font-size: 1.42rem;
+      font-weight: 800;
+      margin-bottom: 0.4rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .section-subtitle {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      margin-bottom: 1.4rem;
+    }
+
+    .btn {
+      padding: 0.55rem 1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.89rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-tertiary);
+      color: var(--text-primary);
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--school-red);
+      background-color: var(--school-red-tint);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background-color: var(--school-red);
+      border-color: var(--school-red);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--school-red-hover);
+      border-color: var(--school-red-hover);
+    }
+
+    .btn-accent {
+      background-color: rgba(59, 130, 246, 0.14);
+      border-color: rgba(59, 130, 246, 0.45);
+      color: var(--text-primary);
+    }
+
+    .btn-accent:hover:not(:disabled) {
+      background-color: rgba(59, 130, 246, 0.25);
+      border-color: #3B82F6;
+    }
+
+    .btn-accent.active-fbd {
+      background-color: #3B82F6;
+      border-color: #3B82F6;
+      color: #FFFFFF;
+    }
+
+    /* ==========================================================================
+       SECTION 1: SPEC & DEFINITIONS
+       ========================================================================== */
+    .spec-callout {
+      background: linear-gradient(90deg, var(--school-red-tint), transparent);
+      border-left: 5px solid var(--school-red);
+      border-top: 1px solid var(--border-color);
+      border-right: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .spec-badge {
+      display: inline-block;
+      background-color: var(--school-red);
+      color: #FFFFFF;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+
+    .spec-callout h3 {
+      font-size: 1.1rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .spec-list {
+      margin-left: 1.25rem;
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+    }
+
+    .spec-list li {
+      margin-bottom: 0.35rem;
+    }
+
+    .law-hero-box {
+      background-color: var(--bg-tertiary);
+      border: 2px solid var(--school-red);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      text-align: center;
+      margin-bottom: 1.75rem;
+    }
+
+    .law-quote {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      max-width: 780px;
+      margin: 0 auto 0.85rem;
+    }
+
+    .law-quote .highlight-a {
+      color: var(--school-red);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .law-quote .highlight-b {
+      color: var(--vec-b);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .vector-formula {
+      display: inline-block;
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      padding: 0.45rem 1.1rem;
+      border-radius: 999px;
+      font-family: "Cambria Math", "Times New Roman", serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .rule-card {
+      background-color: var(--bg-tertiary);
+      border: 1px solid var(--border-color);
+      border-top: 4px solid var(--school-red);
+      border-radius: var(--radius-md);
+      padding: 1.2rem;
+    }
+
+    .rule-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background-color: var(--school-red);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 0.85rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .rule-card h4 {
+      font-size: 1.02rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .rule-card p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .trap-box {
+      background-color: var(--warning-bg);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-left: 5px solid var(--warning);
+      border-radius: var(--radius-md);
+      padding: 1.35rem 1.5rem;
+    }
+
+    .trap-box h3 {
+      color: var(--warning);
+      font-size: 1.1rem;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .comparison-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      font-size: 0.92rem;
+      background-color: var(--bg-secondary);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .comparison-table th,
+    .comparison-table td {
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--border-color);
+      text-align: left;
+    }
+
+    .comparison-table th {
+      background-color: var(--bg-elevated);
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       SECTION 2: INTERACTIVE SCENARIOS
+       ========================================================================== */
+    .scenario-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.1rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .scenario-stats {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .pill-badge {
+      background-color: var(--bg-tertiary);
+      border: 1px solid var(--border-color);
+      padding: 0.35rem 0.8rem;
+      border-radius: 999px;
+    }
+
+    .pill-badge.score {
+      border-color: var(--school-red);
+      color: var(--school-red);
+    }
+
+    .scenario-dots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 1.35rem;
+    }
+
+    .dot-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-tertiary);
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .dot-btn:hover {
+      border-color: var(--school-red);
+    }
+
+    .dot-btn.active {
+      border: 2px solid var(--school-red);
+      color: var(--text-primary);
+      transform: scale(1.06);
+    }
+
+    .dot-btn.solved-correct {
+      background-color: var(--success-bg);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .dot-btn.solved-wrong {
+      background-color: var(--error-bg);
+      border-color: var(--error);
+      color: var(--error);
+    }
+
+    .scenario-layout {
+      display: grid;
+      grid-template-columns: 1.18fr 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .scenario-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .diagram-panel {
+      background-color: var(--diagram-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .diagram-top-bar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.65rem;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .view-mode-tag {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .diagram-panel svg {
+      width: 100%;
+      max-width: 560px;
+      height: auto;
+      display: block;
+      transition: opacity 0.2s ease;
+    }
+
+    .vector-legend {
+      width: 100%;
+      margin-top: 0.85rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      font-size: 0.88rem;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+    }
+
+    .legend-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      margin-top: 3px;
+      flex-shrink: 0;
+    }
+
+    .interaction-panel h3 {
+      font-size: 1.2rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .scenario-desc {
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+      margin-bottom: 1rem;
+    }
+
+    /* Step-by-Step Scaffold Box */
+    .scaffold-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      background-color: var(--bg-tertiary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 0.6rem 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .scaffold-rules-list {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.4rem;
+      margin-top: 0.5rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .scaffold-rules-list:empty {
+      display: none;
+    }
+
+    .scaffold-pill {
+      padding: 0.35rem 0.6rem;
+      border-radius: 6px;
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      animation: fadeIn 0.2s ease;
+    }
+
+    .question-prompt {
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: 0.7rem;
+      color: var(--text-primary);
+    }
+
+    .option-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 0.8rem 1rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-tertiary);
+      color: var(--text-primary);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--school-red);
+      background-color: var(--school-red-tint);
+      transform: translateX(3px);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-btn.correct-choice {
+      background-color: var(--success-bg);
+      border-color: var(--success);
+      color: var(--text-primary);
+    }
+
+    .option-btn.wrong-choice {
+      background-color: var(--error-bg);
+      border-color: var(--error);
+      color: var(--text-primary);
+    }
+
+    .feedback-panel {
+      margin-top: 1.15rem;
+      border-radius: var(--radius-md);
+      padding: 1.1rem;
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .feedback-panel.visible {
+      display: block;
+    }
+
+    .feedback-panel.success {
+      background-color: var(--success-bg);
+      border: 1px solid var(--success-border);
+    }
+
+    .feedback-panel.error {
+      background-color: var(--error-bg);
+      border: 1px solid var(--error-border);
+    }
+
+    .feedback-header {
+      font-weight: 800;
+      font-size: 1rem;
+      margin-bottom: 0.45rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .feedback-panel.success .feedback-header {
+      color: var(--success);
+    }
+
+    .feedback-panel.error .feedback-header {
+      color: var(--error);
+    }
+
+    .rules-checklist-mini {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.4rem;
+      margin: 0.7rem 0;
+      padding: 0.65rem;
+      background-color: var(--bg-secondary);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .rule-check-item {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    /* ==========================================================================
+       SECTION 3: OCR EXAM SKILLS LAB (SENTENCE BUILDER, EXAMINER, COUPLED F=ma)
+       ========================================================================== */
+    .lab-subnav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .lab-subbtn.active-sub {
+      background-color: var(--school-red);
+      border-color: var(--school-red);
+      color: #FFFFFF;
+    }
+
+    .lab-panel {
+      display: none;
+    }
+
+    .lab-panel.active {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    /* Sentence Builder */
+    .prompt-force-box {
+      background-color: var(--bg-tertiary);
+      border-left: 4px solid var(--school-red);
+      border-radius: var(--radius-sm);
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.25rem;
+      font-size: 1.02rem;
+      font-weight: 600;
+    }
+
+    .sentence-builder-frame {
+      background-color: var(--bg-tertiary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1.35rem;
+      line-height: 2.3;
+      font-size: 1.02rem;
+      margin-bottom: 1rem;
+    }
+
+    .sb-select {
+      background-color: var(--bg-secondary);
+      color: var(--text-primary);
+      border: 2px solid var(--school-red);
+      border-radius: 6px;
+      padding: 0.35rem 0.65rem;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin: 0 0.2rem;
+    }
+
+    /* Be The Examiner */
+    .student-script-box {
+      background-color: #FFFBEB;
+      color: #1F2937;
+      border: 1px solid #FCD34D;
+      border-left: 5px solid #D97706;
+      border-radius: var(--radius-sm);
+      padding: 1rem 1.25rem;
+      margin: 1rem 0;
+      font-family: "Georgia", serif;
+      font-style: italic;
+      font-size: 1.02rem;
+    }
+
+    .script-label {
+      font-family: sans-serif;
+      font-style: normal;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #B45309;
+      display: block;
+      margin-bottom: 0.3rem;
+    }
+
+    /* Coupled F=ma Quantitative Bridge */
+    .coupled-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 880px) {
+      .coupled-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .calc-input-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      margin: 1rem 0;
+    }
+
+    .calc-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .calc-field label {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .calc-input-group {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .calc-input {
+      background-color: var(--bg-tertiary);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      padding: 0.55rem 0.85rem;
+      border-radius: var(--radius-sm);
+      font-size: 1rem;
+      font-weight: 700;
+      width: 160px;
+    }
+
+    .calc-input:focus {
+      outline: none;
+      border-color: var(--school-red);
+    }
+
+    /* ==========================================================================
+       SECTION 4: EXAM QUIZ
+       ========================================================================== */
+    .quiz-progress-bar {
+      width: 100%;
+      height: 8px;
+      background-color: var(--bg-tertiary);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+
+    .quiz-progress-fill {
+      height: 100%;
+      background-color: var(--school-red);
+      width: 10%;
+      transition: width 0.3s ease;
+    }
+
+    .quiz-q-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.6rem;
+    }
+
+    .quiz-question-text {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 1.2rem;
+    }
+
+    .quiz-summary-box {
+      text-align: center;
+      padding: 2rem 1rem;
+    }
+
+    .score-circle {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      border: 6px solid var(--school-red);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.25rem;
+      background-color: var(--bg-tertiary);
+    }
+
+    .score-circle .big-num {
+      font-size: 2rem;
+      font-weight: 900;
+      line-height: 1;
+      color: var(--school-red);
+    }
+
+    .score-circle .small-den {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       SECTION 5: PRINTABLE WORKSHEET & EXIT TICKET GENERATOR
+       ========================================================================== */
+    .ws-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .ws-mode-btn.active-mode {
+      background-color: var(--school-red);
+      border-color: var(--school-red);
+      color: #FFFFFF;
+    }
+
+    .printable-sheet {
+      background-color: #FFFFFF;
+      color: #111115;
+      border: 1px solid #D1D5DB;
+      border-radius: var(--radius-md);
+      padding: 2.25rem;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
+    }
+
+    .sheet-header {
+      border-bottom: 3px solid #C8102E;
+      padding-bottom: 1rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .sheet-title-block h2 {
+      font-size: 1.38rem;
+      font-weight: 800;
+      color: #111115;
+    }
+
+    .sheet-title-block p {
+      font-size: 0.9rem;
+      color: #4B5563;
+      font-weight: 600;
+    }
+
+    .student-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      background-color: #F9FAFB;
+      border: 1px solid #D1D5DB;
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      margin-bottom: 1.5rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .ws-section-banner {
+      background-color: #111115;
+      color: #FFFFFF;
+      padding: 0.45rem 0.85rem;
+      font-size: 0.92rem;
+      font-weight: 700;
+      border-left: 5px solid #C8102E;
+      margin: 1.5rem 0 1rem;
+    }
+
+    .ws-question {
+      margin-bottom: 1.4rem;
+      padding-bottom: 0.95rem;
+      border-bottom: 1px dashed #E5E7EB;
+      break-inside: avoid;
+    }
+
+    .ws-q-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .ws-marks {
+      font-weight: 800;
+      color: #C8102E;
+      white-space: nowrap;
+    }
+
+    .answer-lines {
+      margin-top: 0.6rem;
+    }
+
+    .answer-line {
+      height: 25px;
+      border-bottom: 1px solid #9CA3AF;
+      width: 100%;
+    }
+
+    .ms-box {
+      background-color: #FEF2F2;
+      border: 1px solid #FECACA;
+      border-left: 4px solid #C8102E;
+      padding: 0.8rem 1rem;
+      border-radius: 6px;
+      margin-top: 0.5rem;
+      font-size: 0.92rem;
+    }
+
+    .ms-point {
+      margin-bottom: 0.3rem;
+    }
+
+    .ms-tag {
+      font-weight: 800;
+      color: #C8102E;
+    }
+
+    .ms-note {
+      font-size: 0.84rem;
+      color: #4B5563;
+      font-style: italic;
+      margin-top: 0.35rem;
+    }
+
+    .ws-diagram-wrap {
+      margin: 0.75rem 0;
+      max-width: 400px;
+      border: 1px solid #D1D5DB;
+      padding: 0.5rem;
+      border-radius: 6px;
+      background: #FFFFFF;
+    }
+
+    /* 2-Up Exit Ticket Layout */
+    .exit-ticket-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      position: relative;
+    }
+
+    @media (max-width: 820px) {
+      .exit-ticket-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .exit-ticket-slip {
+      border: 2px solid #111115;
+      border-radius: 8px;
+      padding: 1.15rem;
+      background: #FFFFFF;
+    }
+
+    .exit-slip-header {
+      border-bottom: 2px solid #C8102E;
+      padding-bottom: 0.5rem;
+      margin-bottom: 0.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .exit-slip-header h3 {
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .exit-slip-badge {
+      background: #C8102E;
+      color: #FFFFFF;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+    }
+
+    .exit-meta-line {
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 0.8rem;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .exit-q-item {
+      margin-bottom: 0.85rem;
+      font-size: 0.86rem;
+    }
+
+    .exit-q-item strong {
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+
+    .exit-confidence-bar {
+      margin-top: 0.85rem;
+      padding-top: 0.6rem;
+      border-top: 1px dashed #9CA3AF;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* ==========================================================================
+       PRINT STYLESHEET (@media print)
+       ========================================================================== */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        color: #000000 !important;
+        font-size: 12pt !important;
+      }
+
+      .app-header,
+      .classroom-shortcut-bar,
+      .nav-bar,
+      .no-print,
+      #fireworks-canvas,
+      #red-flash-overlay {
+        display: none !important;
+      }
+
+      .main-container {
+        margin: 0 !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+
+      .tab-section {
+        display: none !important;
+      }
+
+      #tab-worksheet {
+        display: block !important;
+      }
+
+      .card {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #FFFFFF !important;
+      }
+
+      .printable-sheet {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+      }
+
+      .ws-section-banner {
+        background-color: #F3F4F6 !important;
+        color: #000000 !important;
+        border: 1px solid #000000 !important;
+        border-left: 5px solid #000000 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .ms-box {
+        background-color: #F9FAFB !important;
+        border: 1px solid #9CA3AF !important;
+        border-left: 4px solid #000000 !important;
+      }
+
+      .ws-marks,
+      .ms-tag {
+        color: #000000 !important;
+      }
+
+      .exit-ticket-grid {
+        grid-template-columns: 1fr 1fr !important;
+        gap: 1rem !important;
+      }
+
+      .exit-slip-badge {
+        background: #000000 !important;
+        color: #FFFFFF !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Visual Feedback Layers -->
+  <canvas id="fireworks-canvas"></canvas>
+  <div id="red-flash-overlay"></div>
+
+  <!-- Sticky School Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <!-- Custom St Romero's Shield & Vector Crest SVG -->
+        <svg class="crest-logo" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M32 4L8 14V30C8 45.5 18.2 57.6 32 61C45.8 57.6 56 45.5 56 30V14L32 4Z" fill="#C8102E" stroke="#FFFFFF" stroke-width="3"/>
+          <path d="M32 10L14 17.5V30C14 42.1 21.8 51.6 32 54.6C42.2 51.6 50 42.1 50 30V17.5L32 10Z" fill="#111115"/>
+          <!-- Equal & Opposite Force Vectors inside crest -->
+          <line x1="18" y1="27" x2="43" y2="27" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+          <polyline points="38,22 44,27 38,32" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="46" y1="38" x2="21" y2="38" stroke="#C8102E" stroke-width="3" stroke-linecap="round"/>
+          <polyline points="26,33 20,38 26,43" fill="none" stroke="#C8102E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="brand-titles">
+          <h1>St Romero's Newton's 3rd Law</h1>
+          <span>OCR A Level Physics (H556) &bull; Year 12 Module 3.5.1</span>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <button id="classroom-toggle-btn" class="control-btn" type="button" title="Toggle Large-Font Classroom Projection & Keyboard Shortcuts">
+          <span>🖥️</span>
+          <span id="classroom-label">Classroom Mode</span>
+        </button>
+        <button id="sound-toggle-btn" class="control-btn" type="button" title="Toggle Sound Effects">
+          <span id="sound-icon">🔊</span>
+          <span id="sound-label">Sound: ON</span>
+        </button>
+        <button id="theme-toggle-btn" class="control-btn" type="button" title="Switch Dark / Light Mode">
+          <span id="theme-icon">☀️</span>
+          <span id="theme-label">Light Mode</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Classroom Mode Keyboard Shortcut Banner -->
+  <div class="classroom-shortcut-bar">
+    🖥️ <strong>Classroom Projection Mode Active:</strong>
+    <span class="kbd-key">&larr;</span>/<span class="kbd-key">&rarr;</span> Change Scenario &bull;
+    <span class="kbd-key">F</span> Split Free-Body Diagrams &bull;
+    <span class="kbd-key">H</span> Reveal Next Golden Rule &bull;
+    <span class="kbd-key">1</span>–<span class="kbd-key">4</span> Select Answer
+  </div>
+
+  <!-- Navigation Tabs -->
+  <nav class="nav-bar" aria-label="Primary Sections">
+    <div class="nav-inner">
+      <button class="nav-tab active" data-tab="tab-spec" type="button">📘 Spec &amp; Definitions</button>
+      <button class="nav-tab" data-tab="tab-scenarios" type="button">⚡ Interactive Scenarios (14)</button>
+      <button class="nav-tab" data-tab="tab-lab" type="button">🔬 OCR Exam Skills Lab</button>
+      <button class="nav-tab" data-tab="tab-quiz" type="button">🎯 Exam-Style Quiz</button>
+      <button class="nav-tab" data-tab="tab-worksheet" type="button">🖨️ Worksheet &amp; Exit Tickets</button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main-container">
+
+    <!-- ======================================================================
+         SECTION 1: OCR A SPECIFICATION & DEFINITIONS
+         ====================================================================== -->
+    <section id="tab-spec" class="tab-section active">
+      <div class="card">
+        <h2 class="section-heading">📘 OCR A Specification &amp; Core Principles</h2>
+        <p class="section-subtitle">Essential definitions, specification statements, and the 4 Golden Rules needed to master Newton's Third Law in Year 12 Physics.</p>
+
+        <!-- OCR A Specification Box -->
+        <div class="spec-callout">
+          <span class="spec-badge">OCR A Specification &bull; H556 Module 3.5.1</span>
+          <h3>Newton's Laws of Motion — Learning Outcomes</h3>
+          <ul class="spec-list">
+            <li><strong>3.5.1(a):</strong> State and apply Newton's three laws of motion in linear and multi-body contexts.</li>
+            <li><strong>3.5.1(c):</strong> Understand that forces always arise in pairs: <em>if body A exerts a force on body B, then body B exerts an equal and opposite force on body A</em>.</li>
+            <li><strong>Exam Requirement:</strong> When asked to identify the Newton's third law partner to a stated force, you must specify: (1) the <strong>same type of force</strong>, (2) <strong>equal magnitude</strong>, (3) <strong>opposite direction</strong>, and (4) the <strong>swapped interacting objects</strong>.</li>
+          </ul>
+        </div>
+
+        <!-- Core Definition Hero -->
+        <div class="law-hero-box">
+          <p class="law-quote">
+            “If <span class="highlight-a">body A</span> exerts a force on <span class="highlight-b">body B</span>, then <span class="highlight-b">body B</span> exerts an equal and opposite force on <span class="highlight-a">body A</span>.”
+          </p>
+          <div class="vector-formula">
+            F<sub>A on B</sub> = &minus;F<sub>B on A</sub>
+          </div>
+        </div>
+
+        <!-- 4 Golden Rules -->
+        <h3 style="margin-bottom: 0.85rem; font-size: 1.15rem;">The 4 Golden Rules of a Newton's 3rd Law Pair</h3>
+        <p style="color: var(--text-secondary); font-size: 0.92rem; margin-bottom: 1rem;">
+          For two forces to be a genuine Newton's 3rd Law interaction pair, <strong>ALL FOUR</strong> conditions must be satisfied simultaneously:
+        </p>
+
+        <div class="rules-grid">
+          <div class="rule-card">
+            <div class="rule-num">1</div>
+            <h4>Equal in Magnitude</h4>
+            <p>Both forces have the exact same size in newtons (N) at every instant—even if one object is accelerating or has a much larger mass.</p>
+          </div>
+          <div class="rule-card">
+            <div class="rule-num">2</div>
+            <h4>Opposite in Direction</h4>
+            <p>The two forces act at 180&deg; to one another along the exact same line of action.</p>
+          </div>
+          <div class="rule-card">
+            <div class="rule-num">3</div>
+            <h4>Same Type of Force</h4>
+            <p>Both must be the exact same fundamental interaction (e.g., both gravitational, both electrostatic, both magnetic, or both normal contact).</p>
+          </div>
+          <div class="rule-card">
+            <div class="rule-num">4</div>
+            <h4>Act on Different Bodies</h4>
+            <p>One force acts on Body A and the other acts on Body B. Because they act on <em>different</em> objects, they <strong>never</strong> cancel out in a free-body diagram.</p>
+          </div>
+        </div>
+
+        <!-- Common Exam Trap Box -->
+        <div class="trap-box">
+          <h3>⚠️ Common A-Level Exam Trap: Newton's 1st Law vs. Newton's 3rd Law</h3>
+          <p style="font-size: 0.94rem; color: var(--text-primary);">
+            Students frequently confuse <strong>balanced forces acting on a single object</strong> (Newton's 1st Law equilibrium) with a <strong>Newton's 3rd Law pair</strong>. Consider a physics textbook resting motionless on a table:
+          </p>
+          <table class="comparison-table">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>❌ NOT a 3rd Law Pair (Newton's 1st Law)</th>
+                <th>✅ TRUE Newton's 3rd Law Pair</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Force 1</strong></td>
+                <td>Weight of book (Earth pulls book downwards)</td>
+                <td>Weight of book (Earth pulls book downwards)</td>
+              </tr>
+              <tr>
+                <td><strong>Force 2</strong></td>
+                <td>Normal contact force (Table pushes book upwards)</td>
+                <td>Gravitational pull of book upwards on the Earth</td>
+              </tr>
+              <tr>
+                <td><strong>Objects Acted On</strong></td>
+                <td><strong>Same object</strong> (both act on the book)</td>
+                <td><strong>Two different objects</strong> (book &amp; Earth)</td>
+              </tr>
+              <tr>
+                <td><strong>Types of Force</strong></td>
+                <td><strong>Different types</strong> (Gravitational vs. Contact)</td>
+                <td><strong>Same type</strong> (both Gravitational)</td>
+              </tr>
+              <tr>
+                <td><strong>Do they cancel?</strong></td>
+                <td>Yes &rarr; resultant force on book is 0 N</td>
+                <td>No &rarr; they act on separate bodies</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 2: INTERACTIVE SCENARIOS (WITH SPLIT FBD & STEP-BY-STEP REVEAL)
+         ====================================================================== -->
+    <section id="tab-scenarios" class="tab-section">
+      <div class="card" id="scenario-card">
+        <div class="scenario-toolbar">
+          <div>
+            <h2 class="section-heading">⚡ Interactive Force-Pair Scenarios</h2>
+            <p class="section-subtitle" style="margin-bottom: 0;">Examine the vector diagram—or split it into separate Free-Body Diagrams—to test the 4 Golden Rules.</p>
+          </div>
+          <div class="scenario-stats">
+            <span class="pill-badge" id="scenario-counter">Scenario 1 of 14</span>
+            <span class="pill-badge score" id="scenario-score">Score: 0 / 0</span>
+          </div>
+        </div>
+
+        <!-- Quick Jump Scenario Dots -->
+        <div class="scenario-dots" id="scenario-dots" aria-label="Scenario Selector"></div>
+
+        <!-- Main Diagram + Question Grid -->
+        <div class="scenario-layout">
+          <div class="diagram-panel">
+            <div class="diagram-top-bar">
+              <span class="view-mode-tag" id="diagram-view-label">View: Combined System</span>
+              <button class="btn btn-accent" id="toggle-fbd-btn" type="button">🔀 Split into Free-Body Diagrams</button>
+            </div>
+            <div id="scenario-svg-container" style="width: 100%;"></div>
+            <div class="vector-legend" id="scenario-legend"></div>
+          </div>
+
+          <div class="interaction-panel">
+            <h3 id="scenario-title">Scenario Title</h3>
+            <p class="scenario-desc" id="scenario-desc">Scenario description goes here.</p>
+
+            <!-- Step-by-step Rule Reveal Bar for Classroom Discussion / Hints -->
+            <div class="scaffold-bar">
+              <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-secondary);">Need a hint or mini-whiteboard check?</span>
+              <button class="btn" id="reveal-rule-btn" type="button" style="padding: 0.35rem 0.7rem; font-size: 0.8rem;">🔍 Reveal Next Golden Rule (0/4)</button>
+              <div class="scaffold-rules-list" id="scaffold-rules-list"></div>
+            </div>
+
+            <p class="question-prompt">Which statement about the labelled forces is correct?</p>
+
+            <div class="option-stack" id="scenario-options"></div>
+
+            <!-- Diagnostic Feedback Panel -->
+            <div class="feedback-panel" id="scenario-feedback">
+              <div class="feedback-header" id="feedback-header"></div>
+              <div class="rules-checklist-mini" id="feedback-rules"></div>
+              <p id="feedback-explanation" style="font-size: 0.92rem; line-height: 1.55;"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Navigation Controls -->
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border-color);">
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <button class="btn" id="prev-scenario-btn" type="button">&larr; Previous</button>
+            <button class="btn btn-primary" id="next-scenario-btn" type="button">Next Scenario &rarr;</button>
+          </div>
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <button class="btn" id="shuffle-scenarios-btn" type="button">🔀 Shuffle Scenarios</button>
+            <button class="btn" id="reset-scenarios-btn" type="button">↺ Reset Saved Progress</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 3: OCR EXAM SKILLS LAB
+         ====================================================================== -->
+    <section id="tab-lab" class="tab-section">
+      <div class="card" id="lab-card">
+        <h2 class="section-heading">🔬 OCR A Exam Skills Lab</h2>
+        <p class="section-subtitle">Master exam-board wording, spot classic student blunders, and link Newton's 3rd Law to multi-body <em>F = ma</em> calculations.</p>
+
+        <div class="lab-subnav">
+          <button class="btn lab-subbtn active-sub" data-sub="sub-sentence" type="button">✍️ 1. 2-Mark Sentence Builder</button>
+          <button class="btn lab-subbtn" data-sub="sub-examiner" type="button">🕵️ 2. Be the Examiner</button>
+          <button class="btn lab-subbtn" data-sub="sub-coupled" type="button">🧮 3. Coupled-Body F = ma Bridge</button>
+        </div>
+
+        <!-- SUB-PANEL 1: 2-MARK SENTENCE BUILDER -->
+        <div id="sub-sentence" class="lab-panel active">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem;">
+            <span class="pill-badge" id="sb-counter">Challenge 1 of 6</span>
+            <div style="display: flex; gap: 0.5rem;">
+              <button class="btn" id="sb-prev-btn" type="button">&larr; Prev</button>
+              <button class="btn" id="sb-next-btn" type="button">Next &rarr;</button>
+            </div>
+          </div>
+
+          <div class="prompt-force-box" id="sb-prompt-text"></div>
+
+          <p style="font-weight: 700; font-size: 0.92rem; margin-bottom: 0.6rem;">Construct the exact 2-mark OCR A Newton's 3rd Law partner statement:</p>
+
+          <div class="sentence-builder-frame">
+            “A
+            <select id="sb-sel-type" class="sb-select" aria-label="Force type"></select>
+            force of
+            <select id="sb-sel-mag" class="sb-select" aria-label="Magnitude"></select>
+            acting
+            <select id="sb-sel-dir" class="sb-select" aria-label="Direction"></select>
+            exerted by
+            <select id="sb-sel-actor" class="sb-select" aria-label="Object exerting force"></select>
+            on
+            <select id="sb-sel-target" class="sb-select" aria-label="Object acted upon"></select>.”
+          </div>
+
+          <button class="btn btn-primary" id="sb-check-btn" type="button">✅ Grade My 2-Mark Answer</button>
+
+          <div class="feedback-panel" id="sb-feedback">
+            <div class="feedback-header" id="sb-feedback-header"></div>
+            <p id="sb-feedback-exp" style="font-size: 0.93rem;"></p>
+          </div>
+        </div>
+
+        <!-- SUB-PANEL 2: BE THE EXAMINER -->
+        <div id="sub-examiner" class="lab-panel">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem;">
+            <span class="pill-badge" id="ex-counter">Script 1 of 5</span>
+            <div style="display: flex; gap: 0.5rem;">
+              <button class="btn" id="ex-prev-btn" type="button">&larr; Prev</button>
+              <button class="btn" id="ex-next-btn" type="button">Next &rarr;</button>
+            </div>
+          </div>
+
+          <div style="font-weight: 700; font-size: 1rem; margin-bottom: 0.5rem;" id="ex-question"></div>
+
+          <div class="student-script-box">
+            <span class="script-label">Candidate Response (Awarded: <span id="ex-awarded-marks">0 / 2</span> marks)</span>
+            <span id="ex-student-text"></span>
+          </div>
+
+          <p class="question-prompt">As the OCR Examiner, why did this candidate fail to gain full marks?</p>
+          <div class="option-stack" id="ex-options"></div>
+
+          <div class="feedback-panel" id="ex-feedback">
+            <div class="feedback-header" id="ex-feedback-header"></div>
+            <p id="ex-feedback-exp" style="font-size: 0.93rem;"></p>
+          </div>
+        </div>
+
+        <!-- SUB-PANEL 3: COUPLED-BODY F=ma BRIDGE -->
+        <div id="sub-coupled" class="lab-panel">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem;">
+            <span class="pill-badge" id="cp-counter">Problem 1 of 4</span>
+            <div style="display: flex; gap: 0.5rem;">
+              <button class="btn" id="cp-prev-btn" type="button">&larr; Prev</button>
+              <button class="btn" id="cp-next-btn" type="button">Next &rarr;</button>
+            </div>
+          </div>
+
+          <div class="coupled-grid">
+            <div class="diagram-panel">
+              <div id="cp-svg-container" style="width: 100%;"></div>
+            </div>
+
+            <div>
+              <h3 id="cp-title" style="font-size: 1.15rem; margin-bottom: 0.5rem;"></h3>
+              <p id="cp-desc" style="color: var(--text-secondary); font-size: 0.93rem; margin-bottom: 0.9rem;"></p>
+
+              <div class="calc-input-row">
+                <div class="calc-field">
+                  <label for="cp-input-a" id="cp-label-a">Part (a) Acceleration:</label>
+                  <div class="calc-input-group">
+                    <input type="number" step="any" id="cp-input-a" class="calc-input" placeholder="e.g. 1.2" />
+                    <span id="cp-unit-a" style="font-weight: 700;">m s⁻²</span>
+                  </div>
+                </div>
+
+                <div class="calc-field">
+                  <label for="cp-input-f" id="cp-label-f">Part (b) Newton's 3rd Law Interaction Force:</label>
+                  <div class="calc-input-group">
+                    <input type="number" step="any" id="cp-input-f" class="calc-input" placeholder="e.g. 1160" />
+                    <span id="cp-unit-f" style="font-weight: 700;">N</span>
+                  </div>
+                </div>
+              </div>
+
+              <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+                <button class="btn btn-primary" id="cp-check-btn" type="button">Check Calculation</button>
+                <button class="btn" id="cp-solution-btn" type="button">📖 Show Step-by-Step Solution</button>
+              </div>
+
+              <div class="feedback-panel" id="cp-feedback">
+                <div class="feedback-header" id="cp-feedback-header"></div>
+                <div id="cp-feedback-exp" style="font-size: 0.92rem; line-height: 1.6;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 4: EXAM-STYLE QUIZ
+         ====================================================================== -->
+    <section id="tab-quiz" class="tab-section">
+      <div class="card" id="quiz-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;">
+          <div>
+            <h2 class="section-heading">🎯 OCR A Exam-Style Quick Quiz</h2>
+            <p class="section-subtitle" style="margin-bottom: 0;">10 randomized multiple-choice questions testing definitions, vector pairs, and classic misconceptions.</p>
+          </div>
+          <div style="display: flex; gap: 0.5rem; align-items: center;">
+            <span class="pill-badge" id="quiz-best-score">Best: --</span>
+            <span class="pill-badge score" id="quiz-live-score">Score: 0 / 10</span>
+          </div>
+        </div>
+
+        <div class="quiz-progress-bar">
+          <div class="quiz-progress-fill" id="quiz-progress-fill"></div>
+        </div>
+
+        <div id="quiz-active-container">
+          <div class="quiz-q-meta">
+            <span id="quiz-q-number">Question 1 of 10</span>
+            <span id="quiz-q-topic">Topic: Conceptual Rules</span>
+          </div>
+          <div class="quiz-question-text" id="quiz-question-text"></div>
+          <div class="option-stack" id="quiz-options"></div>
+
+          <div class="feedback-panel" id="quiz-feedback">
+            <div class="feedback-header" id="quiz-feedback-header"></div>
+            <p id="quiz-feedback-explanation" style="font-size: 0.93rem;"></p>
+          </div>
+
+          <div style="margin-top: 1.25rem; display: flex; justify-content: flex-end;">
+            <button class="btn btn-primary" id="quiz-next-btn" type="button" style="display: none;">Next Question &rarr;</button>
+          </div>
+        </div>
+
+        <div id="quiz-summary-container" class="quiz-summary-box" style="display: none;"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 5: PRINTABLE WORKSHEET & EXIT TICKET GENERATOR
+         ====================================================================== -->
+    <section id="tab-worksheet" class="tab-section">
+      <div class="card">
+        <div class="no-print">
+          <h2 class="section-heading">🖨️ Printable Worksheet &amp; Exit Ticket Generator</h2>
+          <p class="section-subtitle">Generate full A4 homework sheets, matching OCR A mark schemes, or 2-up A5 plenary Exit Tickets ready to print and slice in half.</p>
+
+          <div class="ws-controls">
+            <button class="btn ws-mode-btn active-mode" id="btn-student-ws" type="button">📄 Student Worksheet</button>
+            <button class="btn ws-mode-btn" id="btn-teacher-ms" type="button">✅ Worksheet Mark Scheme</button>
+            <button class="btn ws-mode-btn" id="btn-exit-student" type="button">🎟️ 2-Up A5 Exit Ticket</button>
+            <button class="btn ws-mode-btn" id="btn-exit-ms" type="button">🗝️ Exit Ticket Mark Scheme</button>
+            <button class="btn" id="btn-new-ws" type="button">🔄 Generate New Set</button>
+            <button class="btn btn-primary" id="btn-print-ws" type="button" style="margin-left: auto;">🖨️ Print / Save as PDF</button>
+          </div>
+        </div>
+
+        <!-- Printable A4 Sheet Container -->
+        <div class="printable-sheet" id="printable-sheet-content"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       APPLICATION JAVASCRIPT (STORAGE, AUDIO, FX, DATA BANKS & LOGIC)
+       ======================================================================== -->
+  <script>
+    /* ========================================================================
+       0. SAFE LOCAL STORAGE PERSISTENCE
+       ======================================================================== */
+    const Storage = (() => {
+      const KEY = 'st_romeros_n3l_v2';
+      function load() {
+        try {
+          const raw = localStorage.getItem(KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch (e) {
+          return {};
+        }
+      }
+      function save(patch) {
+        try {
+          const current = load();
+          localStorage.setItem(KEY, JSON.stringify({ ...current, ...patch }));
+        } catch (e) { /* Ignore if storage disabled */ }
+      }
+      function clear() {
+        try {
+          localStorage.removeItem(KEY);
+        } catch (e) { /* Ignore */ }
+      }
+      return { load, save, clear };
+    })();
+
+    /* ========================================================================
+       1. WEB AUDIO API SOUND ENGINE (ZERO EXTERNAL FILES)
+       ======================================================================== */
+    const SoundEngine = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function getContext() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume();
+        }
+        return ctx;
+      }
+
+      function playCorrect() {
+        if (!enabled) return;
+        const audio = getContext();
+        if (!audio) return;
+        const now = audio.currentTime;
+
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((freq, idx) => {
+          const osc = audio.createOscillator();
+          const gain = audio.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+
+          gain.gain.setValueAtTime(0.001, now + idx * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.08 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.08 + 0.45);
+
+          osc.connect(gain);
+          gain.connect(audio.destination);
+          osc.start(now + idx * 0.08);
+          osc.stop(now + idx * 0.08 + 0.48);
+        });
+
+        const bufferSize = audio.sampleRate * 0.25;
+        const buffer = audio.createBuffer(1, bufferSize, audio.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audio.sampleRate * 0.05));
+        }
+        const noise = audio.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = audio.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 1400;
+
+        const noiseGain = audio.createGain();
+        noiseGain.gain.setValueAtTime(0.12, now + 0.15);
+        noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+
+        noise.connect(filter);
+        filter.connect(noiseGain);
+        noiseGain.connect(audio.destination);
+        noise.start(now + 0.15);
+      }
+
+      function playIncorrect() {
+        if (!enabled) return;
+        const audio = getContext();
+        if (!audio) return;
+        const now = audio.currentTime;
+
+        [155, 165].forEach(freq => {
+          const osc = audio.createOscillator();
+          const gain = audio.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(freq, now);
+          osc.frequency.linearRampToValueAtTime(freq - 25, now + 0.36);
+
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+
+          osc.connect(gain);
+          gain.connect(audio.destination);
+          osc.start(now);
+          osc.stop(now + 0.4);
+        });
+      }
+
+      function toggle() {
+        enabled = !enabled;
+        return enabled;
+      }
+
+      return { playCorrect, playIncorrect, toggle };
+    })();
+
+    /* ========================================================================
+       2. VISUAL CELEBRATION (FIREWORKS CANVAS) & RED FLASH ENGINE
+       ======================================================================== */
+    const VisualFX = (() => {
+      const canvas = document.getElementById('fireworks-canvas');
+      const ctx = canvas.getContext('2d');
+      const redOverlay = document.getElementById('red-flash-overlay');
+      let particles = [];
+      let animating = false;
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      function launchFireworks() {
+        const colors = ['#C8102E', '#F59E0B', '#10B981', '#3B82F6', '#FFFFFF', '#F43F5E'];
+        const bursts = 5;
+        for (let b = 0; b < bursts; b++) {
+          const cx = canvas.width * (0.2 + Math.random() * 0.6);
+          const cy = canvas.height * (0.18 + Math.random() * 0.35);
+          const color = colors[b % colors.length];
+          for (let i = 0; i < 42; i++) {
+            const angle = (Math.PI * 2 * i) / 42 + (Math.random() - 0.5) * 0.15;
+            const speed = 2.2 + Math.random() * 5.2;
+            particles.push({
+              x: cx,
+              y: cy,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed,
+              alpha: 1,
+              decay: 0.015 + Math.random() * 0.015,
+              color: Math.random() > 0.25 ? color : '#FFFFFF',
+              size: 2.2 + Math.random() * 2.5
+            });
+          }
+        }
+        if (!animating) {
+          animating = true;
+          requestAnimationFrame(loop);
+        }
+      }
+
+      function loop() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles = particles.filter(p => p.alpha > 0.02);
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.09;
+          p.vx *= 0.98;
+          p.alpha -= p.decay;
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        if (particles.length > 0) {
+          requestAnimationFrame(loop);
+        } else {
+          animating = false;
+        }
+      }
+
+      function triggerErrorFlash(targetElement) {
+        redOverlay.classList.add('active');
+        setTimeout(() => redOverlay.classList.remove('active'), 380);
+
+        if (targetElement) {
+          targetElement.classList.remove('shake-animation');
+          void targetElement.offsetWidth;
+          targetElement.classList.add('shake-animation');
+        }
+      }
+
+      return { launchFireworks, triggerErrorFlash };
+    })();
+
+    /* ========================================================================
+       3. SVG HELPERS & 14 INTERACTIVE SCENARIOS (COMBINED + SPLIT FBD VIEWS)
+       ======================================================================== */
+    function svgArrow(x1, y1, x2, y2, color, label, labelOffset = { dx: 10, dy: 4 }) {
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+      const headLen = 12;
+      const ax1 = x2 - headLen * Math.cos(angle - Math.PI / 6);
+      const ay1 = y2 - headLen * Math.sin(angle - Math.PI / 6);
+      const ax2 = x2 - headLen * Math.cos(angle + Math.PI / 6);
+      const ay2 = y2 - headLen * Math.sin(angle + Math.PI / 6);
+
+      const mx = (x1 + x2) / 2 + labelOffset.dx;
+      const my = (y1 + y2) / 2 + labelOffset.dy;
+
+      return `
+        <g>
+          <circle cx="${x1}" cy="${y1}" r="4.5" fill="${color}" />
+          <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="4" stroke-linecap="round" />
+          <polygon points="${x2},${y2} ${ax1},${ay1} ${ax2},${ay2}" fill="${color}" />
+          <rect x="${mx - 4}" y="${my - 13}" width="${label.length * 7.6 + 8}" height="18" rx="4" fill="var(--diagram-bg)" opacity="0.9" />
+          <text x="${mx}" y="${my}" fill="${color}" font-size="12.5" font-weight="800" font-family="sans-serif">${label}</text>
+        </g>
+      `;
+    }
+
+    function buildSplitFbdSvg(body1Title, body1ArrowsHtml, body2Title, body2ArrowsHtml, footerNote) {
+      return `
+        <svg viewBox="0 0 540 260" xmlns="http://www.w3.org/2000/svg">
+          <!-- Left FBD Box (Body A) -->
+          <rect x="18" y="16" width="238" height="205" rx="10" fill="var(--diagram-fill)" fill-opacity="0.35" stroke="#C8102E" stroke-width="2" stroke-dasharray="6,4"/>
+          <text x="137" y="38" text-anchor="middle" fill="#C8102E" font-size="11.5" font-weight="800">FREE-BODY DIAGRAM 1</text>
+          <rect x="72" y="102" width="130" height="36" rx="6" fill="var(--diagram-bg)" stroke="var(--diagram-stroke)" stroke-width="2"/>
+          <text x="137" y="124" text-anchor="middle" fill="var(--diagram-stroke)" font-size="12" font-weight="800">${body1Title}</text>
+          ${body1ArrowsHtml}
+
+          <!-- Right FBD Box (Body B) -->
+          <rect x="284" y="16" width="238" height="205" rx="10" fill="var(--diagram-fill)" fill-opacity="0.35" stroke="#3B82F6" stroke-width="2" stroke-dasharray="6,4"/>
+          <text x="403" y="38" text-anchor="middle" fill="#3B82F6" font-size="11.5" font-weight="800">FREE-BODY DIAGRAM 2</text>
+          <rect x="338" y="102" width="130" height="36" rx="6" fill="var(--diagram-bg)" stroke="var(--diagram-stroke)" stroke-width="2"/>
+          <text x="403" y="124" text-anchor="middle" fill="var(--diagram-stroke)" font-size="12" font-weight="800">${body2Title}</text>
+          ${body2ArrowsHtml}
+
+          <!-- Bottom Pedagogical Caption -->
+          <text x="270" y="245" text-anchor="middle" fill="var(--diagram-stroke)" font-size="11.5" font-weight="700">${footerNote}</text>
+        </svg>
+      `;
+    }
+
+    const SCENARIOS_DATA = [
+      {
+        id: 1,
+        title: "1. Book Resting on a Table (Equilibrium)",
+        desc: "A 1.5 kg physics textbook sits completely stationary on a horizontal wooden lab bench.",
+        svgCombined: `
+          <svg viewBox="0 0 540 260" xmlns="http://www.w3.org/2000/svg">
+            <rect x="80" y="155" width="380" height="18" rx="3" fill="var(--diagram-fill)" stroke="var(--diagram-stroke)" stroke-width="2"/>
+            <rect x="115" y="173" width="16" height="70" fill="var(--diagram-subtle)"/>
+            <rect x="409" y="173" width="16" height="70" fill="var(--diagram-subtle)"/>
+            <text x="150" y="168" fill="var(--diagram-stroke)" font-size="11" font-weight="700">TABLE</text>
+            <rect x="205" y="115" width="130" height="40" rx="4" fill="#C8102E" fill-opacity="0.22" stroke="#C8102E" stroke-width="2.5"/>
+            <text x="270" y="140" text-anchor="middle" fill="var(--diagram-stroke)" font-size="13" font-weight="800">BOOK</text>
+            ${svgArrow(262, 135, 262, 225, '#EF4444', 'Force A (14.7 N)', { dx: -112, dy: 12 })}
+            ${svgArrow(278, 154, 278, 52, '#3B82F6', 'Force B (14.7 N)', { dx: 12, dy: -4 })}
+          </svg>
+        `,
+        svgSplit: buildSplitFbdSvg(
+          "BOOK",
+          svgArrow(137, 138, 137, 205, '#EF4444', 'Force A', { dx: 10, dy: 4 }) +
+          svgArrow(137, 102, 137, 48, '#3B82F6', 'Force B', { dx: 10, dy: 4 }),
+          "TABLE",
+          `<text x="403" y="172" text-anchor="middle" fill="var(--diagram-subtle)" font-size="11" font-weight="700">(Neither A nor B acts here)</text>`,
+          "Both Force A and Force B sit inside FBD 1 (Same Object)!"
+        ),
+        vectors: [
+          { color: '#EF4444', label: 'Force A: Gravitational pull of Earth downwards on the book (Weight).' },
+          { color: '#3B82F6', label: 'Force B: Normal contact force of table pushing upwards on the book.' }
+        ],
+        options: [
+          "Force A and Force B form a Newton's 3rd Law pair",
+          "None of the shown forces form a Newton's 3rd Law pair"
+        ],
+        correctIndex: 1,
+        rules: { equal: true, opposite: true, sameType: false, diffBodies: false },
+        explanation: "NOT a Newton's 3rd Law pair! Although Force A and Force B are equal in magnitude and opposite in direction, they BOTH act on the same object (the book) and are DIFFERENT types of force (gravitational vs. normal contact). They are balanced forces under Newton's 1st Law."
+      },
+      {
+        id: 2,
+        title: "2. Book & The Earth (Gravitational Interaction)",
+        desc: "Consider the gravitational attraction between the same 1.5 kg textbook and the entire planet Earth.",
+        svgCombined: `
+          <svg viewBox="0 0 540 260" xmlns="http://www.w3.org/2000/svg">
+            <path d="M 60 245 Q 270 155 480 245" fill="#3B82F6" fill-opacity="0.18" stroke="#3B82F6" stroke-width="3"/>
+            <text x="270" y="238" text-anchor="middle" fill="var(--diagram-stroke)" font-size="13" font-weight="800">PLANET EARTH (Centre of Mass)</text>
+            <rect x="215" y="42" width="110" height="34" rx="4" fill="#C8102E" fill-opacity="0.22" stroke="#C8102E" stroke-width="2.5"/>
+            <text x="270" y="63" text-anchor="middle" fill="var(--diagram-stroke)" font-size="12" font-weight="800">BOOK</text>
+            ${svgArrow(270, 76, 270, 145, '#EF4444', 'Force A (14.7 N)', { dx: 12, dy: 0 })}
+            ${svgArrow(270, 210, 270, 152, '#3B82F6', 'Force B (14.7 N)', { dx: -115, dy: 6 })}
+          </svg>
+        `,
+        svgSplit: buildSplitFbdSvg(
+          "BOOK",
+          svgArrow(137, 138, 137, 205, '#EF4444', 'Force A (14.7 N)', { dx: 10, dy: 4 }),
+          "PLANET EARTH",
+          svgArrow(403, 102, 403, 48, '#3B82F6', 'Force B (14.7 N)', { dx: 10, dy: 4 }),
+          "One gravitational vector in FBD 1, one in FBD 2 (Different Bodies)!"
+        ),
+        vectors: [
+          { color: '#EF4444', label: 'Force A: Gravitational force of Earth pulling downwards on the book.' },
+          { color: '#3B82F6', label: 'Force B: Gravitational force of book pulling upwards on the Earth.' }
+        ],
+        options: [
+          "Force A and Force B form a Newton's 3rd Law pair",
+          "None of the shown forces form a Newton's 3rd Law pair"
+        ],
+        correctIndex: 0,
+        rules: { equal: true, opposite: true, sameType: true, diffBodies: true },
+        explanation: "YES! This IS a true Newton's 3rd Law pair. Both forces are gravitational, equal in magnitude (14.7 N), opposite in direction, and act on two different bodies (the book and the Earth). Because Earth's mass is ~6 × 10²⁴ kg, its upward acceleration is imperceptible."
+      },
+      {
+        id: 3,
+        title: "3. Book & Tabletop Surface Contact",
+        desc: "Zooming in on the contact surface between the bottom of the textbook and the top of the lab bench.",
+        svgCombined: `
+          <svg viewBox="0 0 540 260" xmlns="http://www.w3.org/2000/svg">
+            <rect x="145" y="40" width="250" height="55" rx="4" fill="#C8102E" fill-opacity="0.2" stroke="#C8102E" stroke-width="2.5"/>
+            <text x="270" y="72" text-anchor="middle" fill="var(--diagram-stroke)" font-size="13" font-weight="800">BOOK (Bottom Surface)</text>
+            <rect x="90" y="165" width="360" height="55" rx="4" fill="var(--diagram-fill)" stroke="var(--diagram-stroke)" stroke-width="2"/>
+            <text x="270" y="198" text-anchor="middle" fill="var(--diagram-stroke)" font-size="13" font-weight="800">TABLE (Top Surface)</text>
+            ${svgArrow(235, 96, 235, 22, '#EF4444', 'Force A (14.7 N)', { dx: -115, dy: 4 })}
+            ${svgArrow(305, 164, 305, 242, '#3B82F6', 'Force B (14.7 N)', { dx: 12, dy: 4 })}
+          </svg>
+        `,
+        svgSplit: buildSplitFbdSvg(
+          "BOOK",
+          svgArrow(137, 102, 137, 48, '#EF4444', 'Force A (14.7 N)', { dx: 10, dy: 4 }),
+          "TABLE",
+          svgArrow(403, 138, 403, 205, '#3B82F6', 'Force B (14.7 N)', { dx: 10, dy: 4 }),
+          "Normal contact forces act on two separate surfaces (Book & Table)!"
+        ),
+        vectors: [
+          { color: '#EF4444', label: 'Force A: Normal contact force of table pushing upwards on the book.' },
+          { color: '#3B82F6', label: 'Force B: Normal contact force of book pushing downwards on the table.' }
+        ],
+        options: [
+          "Force A and Force B form a Newton's 3rd Law pair",
+          "None of the shown forces form a Newton's 3rd Law pair"
+        ],
+        correctIndex: 0,
+        rules: { equal: true, opposite: true, sameType: true, diffBodies: true },
+        explanation: "YES! Both Force A and Force B are normal contact (electromagnetic repulsion) forces, equal in magnitude, opposite in direction, and act on two different objects (the book and the table)."
+      },
+      {
+        id: 4,
+        title: "4. Skydiver at Terminal Velocity",
+        desc: "A skydiver falls vertically downwards through the air at a steady terminal velocity of 55 m s⁻¹.",
+        svgCombined: `
+          <svg viewBox="0 0 540 260" xmlns="http://www.w3.org/2000/svg">
+            <line x1="150" y1="60" x2="150" y2="110" stroke="var(--diagram-subtle)" stroke-width="2" stroke-dasharray="5,5"/>
+            <line x1="390" y1="140" x2="390" y2="195" stroke="var(--diagram-subtle)" stroke-width="2" stroke-dasharray="5,5"/>
+            <ellipse cx="270" cy="130" rx="48" ry="18" fill="#C8102E" fill-opacity="0.25" stroke="#C8102E" stroke-width="2.5"/>
+            <circle cx="322" cy="126" r="10" fill="#C8102E"/>
+            <text x="270" y="134" text-anchor="middle" fill="var(--diagram-stroke)" font-size="11" font-weight="800">SKYDIVER</text>
+            ${svgArrow(270, 112, 270, 28, '#3B82F6', 'Force A: Drag (800 N)', { dx: 12, dy: 4 })}
+            ${svgArrow(270, 148, 270, 234, '#EF4444', 'Force B: Weight (800 N)', { dx: 12, dy: 4 })}
+          </svg>
+        `,
+        svgSplit: buildSplitFbdSvg(
+          "SKYDIVER",
+          svgArrow(137, 102, 137, 48, '#3B82F6', 'Force A (Drag)', { dx: 10, dy: 4 }) +
+          svgArrow(137, 138, 137, 205, '#EF4444', 'Force B (Weight)', { dx: 10, dy: 4 }),
+          "SURROUNDING AIR",
+          `<text x="403" y="172" text-anchor="middle" fill="var(--diagram-subtle)" font-size="11" font-weight="700">(Neither A nor B acts on air)</text>`,
+          "Both vectors act on the Skydiver (Newton's 1st Law equilibrium)!"
+        ),
+        vectors: [
+          { color: '#3B82F6', label: 'Force A: Upward air resistance (fluid drag) exerted by air on the skydiver.' },
+          { color: '#EF4444', label: 'Force B: Downward gravitational pull (weight) exerted by Earth on the skydiver.' }
+        ],
+        options: [
+          "Force A and Force B form a Newton's 3rd Law pair",
+          "None of the shown forces form a Newton's 3rd Law pair"
+        ],
+        correctIndex: 1,
+        rules: { equal: true, opposite: true, sameType: false, diffBodies: false },
+        explanation: "NOT a Newton's 3rd Law pair! Both forces act on the SAME body (the skydiver) and are DIFFERENT types of force (aerodynamic drag vs. gravity). At terminal velocity they are equal and opposite only because acceleration is zero (Newton's 1st Law)."
+      },
+      {
+        id: 5,
+        title: "5. Mass Hanging Motionless on a String",
+        desc: "A 2.0 kg slotted brass mass hangs at rest from a vertical inextensible string attached to a ceiling hook.",
+        svgCombined: `
+          <svg viewBox="0 0 540 260" xmlns="http://www.w3.org/2000/svg">
+            <rect x="160" y="18" width="220" height="14" fill="var(--diagram-fill)" stroke="var(--diagram-stroke)" stroke-width="2"/>
+            <line x1="270" y1="32" x2="270" y2="115" stroke="var(--diagram-stroke)" stroke-width="3"/>
+            <rect x="235" y="115" width="70" height="50" rx="5" fill="#C8102E" fill-opacity="0.22" stroke="#C8102E" stroke-width="2.5"/>
+            <text x="270" y="144" text-anchor="middle" fill="var(--diagram-stroke)" font-size="12" font-weight="800">2.0 kg</text>
+            ${svgArrow(262, 115, 262, 46, '#3B82F6', 'Force A: Tension (19.6 N)', { dx: -162, dy: 4 })}
+            ${svgArrow(270, 165, 270, 240, '#EF4444', 'Force B: Weight (19.6 N)', { dx: 12, dy: 4 })}
+          </svg>
+        `,
+        svgSplit: buildSplitFbdSvg(
+          "2.0 kg MASS",
+          svgArrow(137, 102, 137, 48, '#3B82F6', 'Force A (Tension)', { dx: 10, dy: 4 }) +
+          svgArrow(137, 138, 137, 205, '#EF4444', 'Force B (Weight)', { dx: 10, dy: 4 }),
+          "STRING",
+          `<text x="403" y="172" text-anchor="middle" fill="var(--diagram-subtle)" font-size="11" font-weight="700">(Neither A nor B acts on string)</text>`,
+          "Both Force A and Force B act on the 2.0 kg Mass!"
+        ),
+        vectors: [
+          { color: '#3B82F6', label: 'Force A: Upward tension force exerted by the string on the brass mass.' },
+          { color: '#EF4444', label: 'Force B: Downward gravitational force (weight) exerted by Earth on the brass mass.' }
+        ],
+        options: [
+          "Force A and Force B form a Newton's 3rd Law pair",
+          "None of the shown forces form a Newton's 3rd Law pair"
+        ],
+        correctIndex: 1,
+        rules: { equal: true, opposite: true, sameType: false, diffBodies: false },
+        explanation: "NOT a Newton's 3rd Law pair! Both Force A and Force B act on the SAME object (the 2.0 kg mass) and are DIFFERENT types (tension/electromagnetic vs. gravitational). The 3rd Law pair to Force A is the brass mass pulling downwards on the string."
+      },
+      {
+        id: 6,
+        title: "6. Car Cruising at Constant Velocity",
+        desc: "A car travels along a straight horizontal motorway at a constant speed of 30 m s⁻¹.",
+        svgCombined: `
+          <svg viewBox="0 0 540 260" xmlns="http://www.w3.org/2000/svg">
+            <line x1="40" y1="195" x2="500" y2="195" stroke="var(--diagram-stroke)" stroke-width="3"/>
+            <path d="M 150 175 L 165 135 L 220 112 L 325 112 L 370 140 L 400 148 L 400 175 Z" fill="#C8102E" fill-opacity="0.22" stroke="#C8102E" stroke-width="2.5"/>
+            <circle cx="205" cy="178" r="17" fill="var(--diagram-fill)" stroke="var(--diagram-stroke)" stroke-width="3"/>
+            <circle cx="350" cy="178" r="17" fill="var(--diagram-fill)" stroke="var(--diagram-stroke)" stroke-width="3"/>
+            <text x="275" y="150" text-anchor="middle" fill="var(--diagram-stroke)" font-size="12" font-weight="800">CAR (v = constant)</text>
+            ${svgArrow(400, 158, 505, 158, '#10B981', 'Force A: Drive', { dx: -40, dy: -16 })}
+            ${svgArrow(150, 158, 45, 158, '#EF4444', 'Force B: Drag', { dx: -35, dy: -16 })}
+          </svg>
+        `,
+        svgSplit: buildSplitFbdSvg(
+          "CAR",
+          svgArrow(202, 120, 248, 120, '#10B981', 'Force A', { dx: -36, dy: -14 }) +
+          svgArrow(72, 120, 26, 120, '#EF4444', 'Force B', { dx: -16, dy: -14 }),
+          "ROAD / AIR",
+          `<text x="403" y="172" text-anchor="middle" fill="var(--diagram-subtle)" font-size="11" font-weight="700">(Neither A nor B acts here)</text>`,
+          "Both Drive and Drag act on the Car (Newton's 1st Law)!"
+        ),
+        vectors: [
+          { color: '#10B981', label: 'Force A: Forward driving frictional force of the road pushing on the car tyres.' },
+          { color: '#EF4444', label: 'Force B: Backward air resistance and rolling friction acting on the car.' }
+        ],
+        options: [
+          "Force A and Force B form a Newton's 3rd Law pair",
+          "None of the shown forces form a Newton's 3rd Law pair"
+        ],
+        correctIndex: 1,
+        rules: { equal: true, opposite: true, sameType: false, diffBodies: false },
+        explanation: "NOT a Newton's 3rd Law pair! Both Force A and Force B act on the SAME object (the car). Because the car moves at constant velocity, resultant force is zero (Newton's 1st Law)."
+      },
+      {
+        id: 7,
+        title: "7. Tug-of-War in Stalemate",
+        desc: "Team Red and Team Blue pull opposite ends of a horizontal rope. Neither team moves.",
+        svgCombined: `
+          <svg viewBox="0 0 540 260" xmlns="http://www.w3.org/2000/svg">
+            <line x1="120" y1="130" x2="420" y2="130" stroke="#F59E0B" stroke-width="6" stroke-linecap="round"/>
+            <rect x="264" y="116" width="12" height="28" fill="#C8102E"/>
+            <text x="270" y="96" text-anchor="middle" fill="var(--diagram-stroke)" font-size="12" font-weight="800">CENTRAL ROPE</text>
+            <rect x="45" y="105" width="75" height="50" rx="6" fill="#C8102E" fill-opacity="0.25" stroke="#C8102E" stroke-width="2"/>
+            <text x="82" y="134" text-anchor="middle" fill="var(--diagram-stroke)" font-size="11" font-weight="800">TEAM RED</text>
+            <rect x="420" y="105" width="75" height="50" rx="6" fill="#3B82F6" fill-opacity="0.25" stroke="#3B82F6" stroke-width="2"/>
+            <text x="457" y="134" text-anchor="middle" fill="var(--diagram-stroke)" font-size="11" font-weight="800">TEAM BLUE</text>
+            ${svgArrow(225, 130, 132, 130, '#EF4444', 'Force A (1200 N)', { dx: -48, dy: 28 })}
+            ${svgArrow(315, 130, 408, 130, '#3B82F6', 'Force B (1200 N)', { dx: -48, dy: 28 })}
+          </svg>
+        `,
+        svgSplit: buildSplitFbdSvg(
+          "CENTRAL ROPE",
+          svgArrow(72, 120, 26, 120, '#EF4444', 'Force A', { dx: -16, dy: -14 }) +
+          svgArrow(202, 120, 248, 120, '#3B82F6', 'Force B', { dx: -36, dy: -14 }),
+          "TEAM RED / BLUE",
+          `<text x="403" y="172" text-anchor="middle" fill="var(--diagram-subtle)" font-size="11" font-weight="700">(Neither A nor B acts on teams)</text>`,
+          "Both pulls act on the Central Rope!"
+        ),
+        vectors: [
+          { color: '#EF4444', label: 'Force A: Pulling force exerted by Team Red to the left on the rope.' },
+          { color: '#3B82F6', label: 'Force B: Pulling force exerted by Team Blue to the right on the rope.' }
+        ],
+        options: [
+          "Force A and Force B form a Newton's 3rd Law pair",
+          "None of the shown forces form a Newton's 3rd Law pair"
+        ],
+        correctIndex: 1,
+        rules: { equal: true, opposite: true, sameType: true, diffBodies: false },
+        explanation: "NOT a Newton's 3rd Law pair! Even though both are equal, opposite tension forces, BOTH act on the same object (the rope). The 3rd Law pair to Force A is the rope pulling to the right on Team Red."
+      },
+      {
+        id: 8,
+        title: "8. Rocket Accelerating in Deep Space",
+        desc: "A spacecraft fires its thruster engine in deep space, expelling hot exhaust gases at high speed.",
+        svgCombined: `
+          <svg viewBox="0 0 540 260" xmlns="http://www.w3.org/2000/svg">
+            <path d="M 270 22 L 305 75 L 305 140 L 235 140 L 235 75 Z" fill="#C8102E" fill-opacity="0.25" stroke="#C8102E" stroke-width="2.5"/>
+            <polygon points="248,140 292,140 300,156 240,156" fill="var(--diagram-fill)" stroke="var(--diagram-stroke)" stroke-width="2"/>
+            <text x="270" y="98" text-anchor="middle" fill="var(--diagram-stroke)" font-size="11" font-weight="800">ROCKET</text>
+            <ellipse cx="270" cy="198" rx="45" ry="22" fill="#F59E0B" fill-opacity="0.25" stroke="#F59E0B" stroke-width="2" stroke-dasharray="4,3"/>
+            <text x="270" y="202" text-anchor="middle" fill="var(--diagram-stroke)" font-size="11" font-weight="800">EXHAUST GAS</text>
+            ${svgArrow(270, 75, 270, 14, '#3B82F6', 'Force A: Thrust', { dx: 14, dy: 18 })}
+            ${svgArrow(270, 195, 270, 250, '#EF4444', 'Force B: Push on Gas', { dx: 14, dy: 4 })}
+          </svg>
+        `,
+        svgSplit: buildSplitFbdSvg(
+          "ROCKET",
+          svgArrow(137, 102, 137, 48, '#3B82F6', 'Force A (Thrust)', { dx: 10, dy: 4 }),
+          "EXHAUST GAS",
+          svgArrow(403, 138, 403, 205, '#EF4444', 'Force B (Push)', { dx: 10, dy: 4 }),
+          "Separate bodies: Gas pushes Rocket up; Rocket pushes Gas down!"
+        ),
+        vectors: [
+          { color: '#3B82F6', label: 'Force A: Upward contact/pressure force of exhaust gases pushing on the rocket.' },
+          { color: '#EF4444', label: 'Force B: Downward contact/pressure force of the rocket pushing on the exhaust gases.' }
+        ],
+        options: [
+          "Force A and Force B form a Newton's 3rd Law pair",
+          "None of the shown forces form a Newton's 3rd Law pair"
+        ],
+        correctIndex: 0,
+        rules: { equal: true, opposite: true, sameType: true, diffBodies: true },
+        explanation: "YES! This IS a Newton's 3rd Law pair. The rocket pushes the gas molecules downwards, and the gas molecules push the rocket upwards with an equal and opposite contact force. No atmosphere is needed to 'push against'!"
+      },
+      {
+        id: 9,
+        title: "9. Accelerating Car Tyre on Tarmac",
+        desc: "Zoomed-in view of a car's driven wheel rotating clockwise as the car accelerates to the right.",
+        svgCombined: `
+          <svg viewBox="0 0 540 260" xmlns="http://www.w3.org/2000/svg">
+            <rect x="60" y="185" width="420" height="35" fill="var(--diagram-fill)" stroke="var(--diagram-stroke)" stroke-width="2"/>
+            <text x="270" y="208" text-anchor="middle" fill="var(--diagram-stroke)" font-size="12" font-weight="800">ROAD SURFACE</text>
+            <circle cx="270" cy="115" r="68" fill="#18181B" fill-opacity="0.18" stroke="#C8102E" stroke-width="5"/>
+            <circle cx="270" cy="115" r="34" fill="var(--diagram-bg)" stroke="var(--diagram-stroke)" stroke-width="2"/>
+            <text x="270" y="119" text-anchor="middle" fill="var(--diagram-stroke)" font-size="11" font-weight="800">TYRE</text>
+            ${svgArrow(270, 180, 415, 180, '#10B981', 'Force A (Road on Tyre)', { dx: -55, dy: -14 })}
+            ${svgArrow(270, 192, 125, 192, '#EF4444', 'Force B (Tyre on Road)', { dx: -65, dy: 24 })}
+          </svg>
+        `,
+        svgSplit: buildSplitFbdSvg(
+          "CAR TYRE",
+          svgArrow(202, 120, 248, 120, '#10B981', 'Force A', { dx: -36, dy: -14 }),
+          "ROAD SURFACE",
+          svgArrow(338, 120, 292, 120, '#EF4444', 'Force B', { dx: -16, dy: -14 }),
+          "Static friction acts forward on Tyre and backward on Road!"
+        ),
+        vectors: [
+          { color: '#10B981', label: 'Force A: Forward static friction exerted by the road on the tyre.' },
+          { color: '#EF4444', label: 'Force B: Backward static friction exerted by the tyre on the road.' }
+        ],
+        options: [
+          "Force A and Force B form a Newton's 3rd Law pair",
+          "None of the shown forces form a Newton's 3rd Law pair"
+        ],
+        correctIndex: 0,
+        rules: { equal: true, opposite: true, sameType: true, diffBodies: true },
+        explanation: "YES! Both Force A and Force B are static frictional forces, equal in magnitude, opposite in direction, and act on two different objects (the tyre and the road)."
+      },
+      {
+        id: 10,
+        title: "10. Boot Kicking a Football",
+        desc: "At the instant of impact, a striker's boot compresses a stationary football, sending it flying to the right.",
+        svgCombined: `
+          <svg viewBox="0 0 540 260" xmlns="http://www.w3.org/2000/svg">
+            <path d="M 105 95 L 175 95 L 195 140 L 235 152 L 235 178 L 105 178 Z" fill="#C8102E" fill-opacity="0.28" stroke="#C8102E" stroke-width="2.5"/>
+            <text x="162" y="148" text-anchor="middle" fill="var(--diagram-stroke)" font-size="12" font-weight="800">BOOT</text>
+            <ellipse cx="288" cy="145" rx="36" ry="42" fill="var(--diagram-fill)" stroke="var(--diagram-stroke)" stroke-width="2.5"/>
+            <text x="288" y="149" text-anchor="middle" fill="var(--diagram-stroke)" font-size="11" font-weight="800">BALL</text>
+            ${svgArrow(288, 125, 425, 125, '#3B82F6', 'Force A (450 N)', { dx: -35, dy: -14 })}
+            ${svgArrow(235, 165, 98, 165, '#EF4444', 'Force B (450 N)', { dx: -35, dy: 22 })}
+          </svg>
+        `,
+        svgSplit: buildSplitFbdSvg(
+          "FOOTBALL",
+          svgArrow(202, 120, 248, 120, '#3B82F6', 'Force A (450 N)', { dx: -52, dy: -14 }),
+          "STRIKER'S BOOT",
+          svgArrow(338, 120, 292, 120, '#EF4444', 'Force B (450 N)', { dx: -35, dy: -14 }),
+          "Equal 450 N contact forces on two separate bodies (Ball & Boot)!"
+        ),
+        vectors: [
+          { color: '#3B82F6', label: 'Force A: Contact force exerted to the right by the boot on the football.' },
+          { color: '#EF4444', label: 'Force B: Contact force exerted to the left by the football on the boot.' }
+        ],
+        options: [
+          "Force A and Force B form a Newton's 3rd Law pair",
+          "None of the shown forces form a Newton's 3rd Law pair"
+        ],
+        correctIndex: 0,
+        rules: { equal: true, opposite: true, sameType: true, diffBodies: true },
+        explanation: "YES! Even though the ball flies away rapidly while the player's foot barely slows down, the contact forces are strictly EQUAL in magnitude (450 N). The ball accelerates more solely because its mass is much smaller (a = F/m)."
+      },
+      {
+        id: 11,
+        title: "11. Two Unequal Bar Magnets Repelling",
+        desc: "A large neodymium magnet (Magnet 1) and a small ceramic magnet (Magnet 2) face each other North-to-North on a frictionless track.",
+        svgCombined: `
+          <svg viewBox="0 0 540 260" xmlns="http://www.w3.org/2000/svg">
+            <rect x="75" y="95" width="145" height="65" rx="4" fill="#C8102E" fill-opacity="0.22" stroke="#C8102E" stroke-width="2.5"/>
+            <text x="125" y="132" text-anchor="middle" fill="var(--diagram-stroke)" font-size="12" font-weight="800">MAGNET 1</text>
+            <text x="202" y="133" text-anchor="middle" fill="#C8102E" font-size="15" font-weight="900">N</text>
+            <rect x="335" y="108" width="95" height="40" rx="4" fill="#3B82F6" fill-opacity="0.22" stroke="#3B82F6" stroke-width="2.5"/>
+            <text x="352" y="133" text-anchor="middle" fill="#3B82F6" font-size="15" font-weight="900">N</text>
+            <text x="395" y="132" text-anchor="middle" fill="var(--diagram-stroke)" font-size="11" font-weight="800">MAG 2</text>
+            ${svgArrow(430, 128, 515, 128, '#3B82F6', 'Force A (12 N)', { dx: -40, dy: -15 })}
+            ${svgArrow(75, 128, 12, 128, '#EF4444', 'Force B (12 N)', { dx: -25, dy: -15 })}
+          </svg>
+        `,
+        svgSplit: buildSplitFbdSvg(
+          "MAGNET 1",
+          svgArrow(72, 120, 26, 120, '#EF4444', 'Force B (12 N)', { dx: -22, dy: -14 }),
+          "MAGNET 2",
+          svgArrow(468, 120, 514, 120, '#3B82F6', 'Force A (12 N)', { dx: -44, dy: -14 }),
+          "Mutual magnetic repulsion: 12 N on Magnet 1, 12 N on Magnet 2!"
+        ),
+        vectors: [
+          { color: '#3B82F6', label: 'Force A: Magnetic repulsive force exerted to the right by Magnet 1 on Magnet 2.' },
+          { color: '#EF4444', label: 'Force B: Magnetic repulsive force exerted to the left by Magnet 2 on Magnet 1.' }
+        ],
+        options: [
+          "Force A and Force B form a Newton's 3rd Law pair",
+          "None of the shown forces form a Newton's 3rd Law pair"
+        ],
+        correctIndex: 0,
+        rules: { equal: true, opposite: true, sameType: true, diffBodies: true },
+        explanation: "YES! Even when one magnet is physically much larger or has a stronger magnetic field, the mutual repulsive forces they exert on each other are ALWAYS equal in magnitude (12 N) and opposite in direction."
+      },
+      {
+        id: 12,
+        title: "12. Swimmer Pushing Water Backwards",
+        desc: "A competitive swimmer sweeps their hands backwards through the water to propel themselves forward.",
+        svgCombined: `
+          <svg viewBox="0 0 540 260" xmlns="http://www.w3.org/2000/svg">
+            <path d="M 30 145 Q 150 135 270 145 T 510 145 L 510 230 L 30 230 Z" fill="#3B82F6" fill-opacity="0.16" stroke="#3B82F6" stroke-width="2"/>
+            <text x="430" y="210" fill="#3B82F6" font-size="12" font-weight="800">POOL WATER</text>
+            <ellipse cx="275" cy="132" rx="75" ry="20" fill="#C8102E" fill-opacity="0.25" stroke="#C8102E" stroke-width="2.5"/>
+            <text x="275" y="136" text-anchor="middle" fill="var(--diagram-stroke)" font-size="12" font-weight="800">SWIMMER</text>
+            ${svgArrow(350, 126, 475, 126, '#10B981', 'Force A (Water on Swimmer)', { dx: -75, dy: -16 })}
+            ${svgArrow(220, 175, 95, 175, '#EF4444', 'Force B (Swimmer on Water)', { dx: -75, dy: 24 })}
+          </svg>
+        `,
+        svgSplit: buildSplitFbdSvg(
+          "SWIMMER",
+          svgArrow(202, 120, 248, 120, '#10B981', 'Force A', { dx: -36, dy: -14 }),
+          "POOL WATER",
+          svgArrow(338, 120, 292, 120, '#EF4444', 'Force B', { dx: -16, dy: -14 }),
+          "Water pushes Swimmer forward; Swimmer pushes Water backward!"
+        ),
+        vectors: [
+          { color: '#10B981', label: 'Force A: Forward contact/drag reaction force of water pushing on the swimmer.' },
+          { color: '#EF4444', label: 'Force B: Backward contact/drag force of the swimmer pushing on the water.' }
+        ],
+        options: [
+          "Force A and Force B form a Newton's 3rd Law pair",
+          "None of the shown forces form a Newton's 3rd Law pair"
+        ],
+        correctIndex: 0,
+        rules: { equal: true, opposite: true, sameType: true, diffBodies: true },
+        explanation: "YES! Both forces are hydrodynamic contact forces, equal in magnitude, opposite in direction, and act on two different bodies (the swimmer and the water)."
+      },
+      {
+        id: 13,
+        title: "13. Multi-Force Challenge: Pushing a Crate",
+        desc: "A student pushes a heavy crate across a rough floor. Three horizontal forces (A, B, and C) are labelled.",
+        svgCombined: `
+          <svg viewBox="0 0 540 260" xmlns="http://www.w3.org/2000/svg">
+            <line x1="40" y1="190" x2="500" y2="190" stroke="var(--diagram-stroke)" stroke-width="3"/>
+            <rect x="95" y="100" width="55" height="90" rx="6" fill="#3B82F6" fill-opacity="0.2" stroke="#3B82F6" stroke-width="2"/>
+            <text x="122" y="150" text-anchor="middle" fill="var(--diagram-stroke)" font-size="11" font-weight="800">PERSON</text>
+            <rect x="240" y="110" width="110" height="80" rx="4" fill="#C8102E" fill-opacity="0.22" stroke="#C8102E" stroke-width="2.5"/>
+            <text x="295" y="154" text-anchor="middle" fill="var(--diagram-stroke)" font-size="12" font-weight="800">CRATE</text>
+            ${svgArrow(240, 132, 345, 132, '#10B981', 'Force A', { dx: -24, dy: -12 })}
+            ${svgArrow(150, 132, 60, 132, '#EF4444', 'Force B', { dx: -24, dy: -12 })}
+            ${svgArrow(295, 186, 195, 186, '#F59E0B', 'Force C', { dx: -24, dy: 22 })}
+          </svg>
+        `,
+        svgSplit: buildSplitFbdSvg(
+          "CRATE",
+          svgArrow(202, 112, 248, 112, '#10B981', 'Force A', { dx: -36, dy: -12 }) +
+          svgArrow(72, 132, 26, 132, '#F59E0B', 'Force C', { dx: -16, dy: 20 }),
+          "PERSON",
+          svgArrow(338, 120, 292, 120, '#EF4444', 'Force B', { dx: -16, dy: -14 }),
+          "Force A (on Crate) & Force B (on Person) are the N3L pair!"
+        ),
+        vectors: [
+          { color: '#10B981', label: 'Force A: Horizontal contact push of person to the right on the crate.' },
+          { color: '#EF4444', label: 'Force B: Horizontal contact push of crate to the left on the person.' },
+          { color: '#F59E0B', label: 'Force C: Kinetic friction exerted to the left by the floor on the crate.' }
+        ],
+        options: [
+          "Force A and Force B form a Newton's 3rd Law pair",
+          "Force A and Force C form a Newton's 3rd Law pair",
+          "Force B and Force C form a Newton's 3rd Law pair",
+          "None of these form a Newton's 3rd Law pair"
+        ],
+        correctIndex: 0,
+        rules: { equal: true, opposite: true, sameType: true, diffBodies: true },
+        explanation: "Force A (person on crate) and Force B (crate on person) are the genuine Newton's 3rd Law pair! Force A and Force C both act on the crate (and aren't even equal if the crate is accelerating)."
+      },
+      {
+        id: 14,
+        title: "14. Proton & Electron in a Hydrogen Atom",
+        desc: "A proton (mass 1.67 × 10⁻²⁷ kg) and an electron (mass 9.11 × 10⁻³¹ kg) attract each other electrostatically.",
+        svgCombined: `
+          <svg viewBox="0 0 540 260" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="155" cy="130" r="34" fill="#C8102E" fill-opacity="0.28" stroke="#C8102E" stroke-width="3"/>
+            <text x="155" y="135" text-anchor="middle" fill="var(--diagram-stroke)" font-size="13" font-weight="800">PROTON (+e)</text>
+            <circle cx="395" cy="130" r="16" fill="#3B82F6" fill-opacity="0.28" stroke="#3B82F6" stroke-width="2.5"/>
+            <text x="395" y="166" text-anchor="middle" fill="var(--diagram-stroke)" font-size="12" font-weight="800">ELECTRON (&minus;e)</text>
+            ${svgArrow(189, 130, 265, 130, '#EF4444', 'Force A', { dx: -22, dy: -14 })}
+            ${svgArrow(379, 130, 303, 130, '#3B82F6', 'Force B', { dx: -22, dy: -14 })}
+          </svg>
+        `,
+        svgSplit: buildSplitFbdSvg(
+          "PROTON (+e)",
+          svgArrow(202, 120, 248, 120, '#EF4444', 'Force A', { dx: -36, dy: -14 }),
+          "ELECTRON (-e)",
+          svgArrow(338, 120, 292, 120, '#3B82F6', 'Force B', { dx: -16, dy: -14 }),
+          "Symmetric Coulomb attraction: equal magnitude on both particles!"
+        ),
+        vectors: [
+          { color: '#EF4444', label: 'Force A: Electrostatic attraction exerted by the electron to the right on the proton.' },
+          { color: '#3B82F6', label: 'Force B: Electrostatic attraction exerted by the proton to the left on the electron.' }
+        ],
+        options: [
+          "Force A and Force B form a Newton's 3rd Law pair",
+          "None of the shown forces form a Newton's 3rd Law pair"
+        ],
+        correctIndex: 0,
+        rules: { equal: true, opposite: true, sameType: true, diffBodies: true },
+        explanation: "YES! Even though the proton is 1,836 times more massive than the electron, Coulomb's Law is completely symmetric: the electrostatic forces they exert on each other are strictly equal in magnitude and opposite in direction."
+      }
+    ];
+
+    /* ========================================================================
+       4. OCR EXAM SKILLS LAB DATA BANKS
+       ======================================================================== */
+    const LAB_SENTENCE_DATA = [
+      {
+        prompt: "Given Force: The Earth pulls vertically downwards on a 2.0 kg apple with a gravitational force of 19.6 N.",
+        types: ["gravitational", "normal contact", "frictional", "tension"],
+        mags: ["19.6 N", "2.0 N", "0.20 N", "9.81 N"],
+        dirs: ["vertically upwards", "vertically downwards", "horizontally to the right", "at 90° to the surface"],
+        actors: ["the apple", "the Earth", "the air", "the tree branch"],
+        targets: ["the Earth", "the apple", "the ground", "the atmosphere"],
+        correct: { type: "gravitational", mag: "19.6 N", dir: "vertically upwards", actor: "the apple", target: "the Earth" },
+        explanation: "Mark 1: 'gravitational force of 19.6 N acting vertically upwards' (same type, equal magnitude, opposite direction). Mark 2: 'exerted by the apple on the Earth' (reversed interacting objects)."
+      },
+      {
+        prompt: "Given Force: A sprinter's foot pushes backwards against a starting block with a contact force of 840 N.",
+        types: ["contact / normal", "gravitational", "electrostatic", "magnetic"],
+        mags: ["840 N", "420 N", "1680 N", "84 N"],
+        dirs: ["forwards", "backwards", "vertically downwards", "vertically upwards"],
+        actors: ["the starting block", "the sprinter's foot", "the running track", "the Earth"],
+        targets: ["the sprinter's foot", "the starting block", "the sprinter's centre of mass", "the ground"],
+        correct: { type: "contact / normal", mag: "840 N", dir: "forwards", actor: "the starting block", target: "the sprinter's foot" },
+        explanation: "Mark 1: 'contact / normal force of 840 N acting forwards'. Mark 2: 'exerted by the starting block on the sprinter's foot'."
+      },
+      {
+        prompt: "Given Force: A negatively charged plastic rod attracts a neutral paper disc upwards with an electrostatic force of 0.024 N.",
+        types: ["electrostatic", "gravitational", "magnetic", "upthrust"],
+        mags: ["0.024 N", "0.012 N", "2.4 N", "0 N"],
+        dirs: ["downwards", "upwards", "to the left", "to the right"],
+        actors: ["the paper disc", "the plastic rod", "the bench", "the air"],
+        targets: ["the plastic rod", "the paper disc", "the student's hand", "the Earth"],
+        correct: { type: "electrostatic", mag: "0.024 N", dir: "downwards", actor: "the paper disc", target: "the plastic rod" },
+        explanation: "Mark 1: 'electrostatic force of 0.024 N acting downwards'. Mark 2: 'exerted by the paper disc on the plastic rod'."
+      },
+      {
+        prompt: "Given Force: A car's driven tyre pushes backwards on the tarmac road with a static frictional force of 2400 N.",
+        types: ["static frictional", "gravitational", "tension", "drag"],
+        mags: ["2400 N", "1200 N", "4800 N", "240 N"],
+        dirs: ["forwards", "backwards", "vertically upwards", "vertically downwards"],
+        actors: ["the tarmac road", "the car's tyre", "the car engine", "the air"],
+        targets: ["the car's tyre", "the tarmac road", "the car's axle", "the driver"],
+        correct: { type: "static frictional", mag: "2400 N", dir: "forwards", actor: "the tarmac road", target: "the car's tyre" },
+        explanation: "Mark 1: 'static frictional force of 2400 N acting forwards'. Mark 2: 'exerted by the tarmac road on the car's tyre'."
+      },
+      {
+        prompt: "Given Force: A taut tow-rope pulls forwards on a broken-down car with a tension force of 1350 N.",
+        types: ["tension", "gravitational", "magnetic", "air resistance"],
+        mags: ["1350 N", "675 N", "2700 N", "135 N"],
+        dirs: ["backwards", "forwards", "vertically downwards", "vertically upwards"],
+        actors: ["the broken-down car", "the tow-rope", "the recovery truck", "the road"],
+        targets: ["the tow-rope", "the broken-down car", "the recovery truck", "the ground"],
+        correct: { type: "tension", mag: "1350 N", dir: "backwards", actor: "the broken-down car", target: "the tow-rope" },
+        explanation: "Mark 1: 'tension force of 1350 N acting backwards'. Mark 2: 'exerted by the broken-down car on the tow-rope' (NOT on the recovery truck—the car touches the rope!)."
+      },
+      {
+        prompt: "Given Force: The North pole of Magnet A repels the North pole of Magnet B to the right with a magnetic force of 6.5 N.",
+        types: ["magnetic", "electrostatic", "normal contact", "gravitational"],
+        mags: ["6.5 N", "3.25 N", "13.0 N", "0.65 N"],
+        dirs: ["to the left", "to the right", "vertically upwards", "vertically downwards"],
+        actors: ["Magnet B", "Magnet A", "the bench", "the Earth"],
+        targets: ["Magnet A", "Magnet B", "both magnets", "the air"],
+        correct: { type: "magnetic", mag: "6.5 N", dir: "to the left", actor: "Magnet B", target: "Magnet A" },
+        explanation: "Mark 1: 'magnetic force of 6.5 N acting to the left'. Mark 2: 'exerted by Magnet B on Magnet A'."
+      }
+    ];
+
+    const LAB_EXAMINER_DATA = [
+      {
+        q: "Question: A heavy crate sits at rest on a warehouse floor. State the Newton's third law pair to the weight of the crate. [2 marks]",
+        awarded: "0 / 2",
+        studentText: "“The reaction force is the floor pushing upwards on the crate with an equal and opposite force.”",
+        options: [
+          "The student identified the normal contact force (Newton's 1st Law balance on the crate) instead of the gravitational pull of the crate on the Earth.",
+          "The student forgot to include the mass of the crate in kilograms.",
+          "The floor actually pushes upwards with a slightly larger force than the weight.",
+          "Weight is a scalar quantity so it does not have a Newton's 3rd Law pair."
+        ],
+        correct: 0,
+        explanation: "Examiner Report: 0/2 marks. Two fatal errors: (1) Saying 'the reaction force' without naming the force type (gravitational), and (2) naming the upward normal contact force of the floor on the crate, which acts on the same object. Model 2/2 answer: 'The upward gravitational pull exerted by the crate on the Earth, equal in magnitude to the crate's weight.'"
+      },
+      {
+        q: "Question: A footballer kicks a stationary ball of mass 0.45 kg. Explain how the force exerted by the boot on the ball compares with the force exerted by the ball on the boot, and why the ball accelerates much more than the player's foot. [3 marks]",
+        awarded: "1 / 3",
+        studentText: "“The boot exerts a much bigger force on the ball because the player's leg is heavier and moving fast, so the ball flies away.”",
+        options: [
+          "The student falsely claimed the forces have different magnitudes; by Newton's 3rd Law they are equal, and the ball's greater acceleration is due to its smaller mass (a = F/m).",
+          "The student should have stated that the ball exerts zero force on the boot.",
+          "The student forgot to mention air resistance acting on the ball.",
+          "The forces are only equal after the ball leaves the boot."
+        ],
+        correct: 0,
+        explanation: "Examiner Report: 1/3 marks (1 mark for identifying the ball has smaller mass/moves away, 0 for force comparison). Model 3/3 answer: 'By Newton's 3rd Law, the contact forces are equal in magnitude and opposite in direction [1]. Since a = F / m [1], the ball experiences a much larger acceleration because its mass is much smaller than that of the player's leg/body [1].'"
+      },
+      {
+        q: "Question: A helicopter hovers stationary in mid-air. State the Newton's third law partner to the downward gravitational pull of the Earth on the helicopter. [2 marks]",
+        awarded: "1 / 2",
+        studentText: "“An equal and opposite upward force exerted by the helicopter on the Earth.”",
+        options: [
+          "The student missed the 1st mark because they did not specify the type of force ('gravitational').",
+          "The student reversed the objects incorrectly; it should be the air on the rotor blades.",
+          "A hovering helicopter has zero resultant force so Newton's 3rd Law does not apply.",
+          "The student should have written 'upward lift force' instead."
+        ],
+        correct: 0,
+        explanation: "Examiner Report: 1/2 marks. OCR A mark schemes strictly penalise omitting the force type! Simply saying 'an upward force' loses the first mark. Adding the single word 'gravitational' ('An equal and opposite upward gravitational force exerted by the helicopter on the Earth') turns this into 2/2."
+      },
+      {
+        q: "Question: A horse pulls a cart forwards along a level road. A student argues: 'If the cart pulls backwards on the horse with an equal and opposite force, neither can ever move.' Explain why the student is wrong. [2 marks]",
+        awarded: "0 / 2",
+        studentText: "“The student is wrong because the horse is stronger than the cart so its forward force eventually overcomes the cart's backward pull.”",
+        options: [
+          "The two forces act on DIFFERENT objects (one on the cart, one on the horse), so they do not cancel; the horse moves forward when the road's forward friction on its hooves exceeds the cart's backward pull.",
+          "Newton's 3rd Law only applies when objects are stationary.",
+          "The cart's pull acts slightly after the horse's pull.",
+          "Friction reduces the cart's backward pull to zero."
+        ],
+        correct: 0,
+        explanation: "Examiner Report: 0/2 marks. The horse NEVER pulls harder on the cart than the cart pulls on the horse! Model 2/2 answer: 'The action and reaction forces act on different bodies (one on the cart, one on the horse) and therefore cannot cancel out [1]. Each body accelerates according to the resultant force acting on that single body alone (e.g. road friction on horse > pull of cart) [1].'"
+      },
+      {
+        q: "Question: A 10 N book rests on a table. State the Newton's third law pair to the 10 N downward normal contact force of the book on the table. [2 marks]",
+        awarded: "1 / 2",
+        studentText: "“The 10 N upward normal contact force of the table.”",
+        options: [
+          "The student failed to state BOTH interacting objects ('exerted by the table ON THE BOOK').",
+          "The magnitude should be 98.1 N instead of 10 N.",
+          "The direction should be downwards.",
+          "It is a gravitational force, not a normal contact force."
+        ],
+        correct: 0,
+        explanation: "Examiner Report: 1/2 marks. Writing 'of the table' without specifying 'on the book' leaves the target object ambiguous. Always write the full 'by [Body B] on [Body A]' structure."
+      }
+    ];
+
+    const LAB_COUPLED_DATA = [
+      {
+        title: "1. Car Towing a Caravan",
+        desc: "A car of mass 1200 kg tows a caravan of mass 800 kg along a straight horizontal road. The engine provides a forward driving force of 3000 N on the car. Resistive drag forces are 400 N on the car and 200 N on the caravan.",
+        svg: `
+          <svg viewBox="0 0 460 190" xmlns="http://www.w3.org/2000/svg">
+            <line x1="20" y1="150" x2="440" y2="150" stroke="var(--diagram-stroke)" stroke-width="2.5"/>
+            <rect x="45" y="82" width="120" height="55" rx="6" fill="#3B82F6" fill-opacity="0.22" stroke="#3B82F6" stroke-width="2.5"/>
+            <text x="105" y="114" text-anchor="middle" fill="var(--diagram-stroke)" font-size="11" font-weight="800">CARAVAN (800 kg)</text>
+            <circle cx="105" cy="140" r="10" fill="var(--diagram-fill)" stroke="var(--diagram-stroke)" stroke-width="2"/>
+            <line x1="165" y1="122" x2="235" y2="122" stroke="#F59E0B" stroke-width="4"/>
+            <text x="200" y="112" text-anchor="middle" fill="#F59E0B" font-size="10.5" font-weight="800">TOW-BAR (T)</text>
+            <rect x="235" y="92" width="135" height="45" rx="6" fill="#C8102E" fill-opacity="0.22" stroke="#C8102E" stroke-width="2.5"/>
+            <text x="302" y="119" text-anchor="middle" fill="var(--diagram-stroke)" font-size="11" font-weight="800">CAR (1200 kg)</text>
+            <circle cx="265" cy="140" r="10" fill="var(--diagram-fill)" stroke="var(--diagram-stroke)" stroke-width="2"/>
+            <circle cx="342" cy="140" r="10" fill="var(--diagram-fill)" stroke="var(--diagram-stroke)" stroke-width="2"/>
+            ${svgArrow(370, 114, 442, 114, '#10B981', '3000 N', { dx: -25, dy: -12 })}
+            ${svgArrow(45, 114, 8, 114, '#EF4444', '200 N', { dx: -4, dy: -12 })}
+          </svg>
+        `,
+        labelA: "(a) Calculate the acceleration of the car and caravan:",
+        unitA: "m s⁻²",
+        ansA: 1.2,
+        tolA: 0.05,
+        labelF: "(b) Calculate the backward N3L pull exerted by the caravan on the car's tow-bar:",
+        unitF: "N",
+        ansF: 1160,
+        tolF: 10,
+        solution: `
+          <strong>Step 1 — Whole-System Acceleration (a):</strong><br>
+          Net forward force = 3000 &minus; (400 + 200) = 2400 N.<br>
+          Total mass = 1200 + 800 = 2000 kg.<br>
+          <em>a = F<sub>net</sub> / m<sub>total</sub> = 2400 / 2000 = <strong>1.2 m s⁻²</strong></em>.<br><br>
+          <strong>Step 2 — Isolate Caravan &amp; Apply Newton's 3rd Law:</strong><br>
+          For the caravan alone: <em>T &minus; 200 = 800 &times; 1.2 = 960 N</em> &rArr; <em>T = 1160 N</em> (pull of car on caravan).<br>
+          By Newton's 3rd Law, the caravan pulls backwards on the car's tow-bar with an equal magnitude of <strong>1160 N</strong>.
+        `
+      },
+      {
+        title: "2. Two Crates Pushed on a Frictionless Floor",
+        desc: "A worker applies a horizontal force of 30 N to the right on Crate A (6.0 kg), which is in direct contact with Crate B (4.0 kg) on a smooth, frictionless ice floor.",
+        svg: `
+          <svg viewBox="0 0 460 190" xmlns="http://www.w3.org/2000/svg">
+            <line x1="20" y1="150" x2="440" y2="150" stroke="var(--diagram-stroke)" stroke-width="2.5"/>
+            <rect x="145" y="75" width="110" height="73" rx="4" fill="#C8102E" fill-opacity="0.22" stroke="#C8102E" stroke-width="2.5"/>
+            <text x="200" y="116" text-anchor="middle" fill="var(--diagram-stroke)" font-size="11.5" font-weight="800">CRATE A (6.0 kg)</text>
+            <rect x="255" y="92" width="85" height="56" rx="4" fill="#3B82F6" fill-opacity="0.22" stroke="#3B82F6" stroke-width="2.5"/>
+            <text x="297" y="124" text-anchor="middle" fill="var(--diagram-stroke)" font-size="11" font-weight="800">B (4.0 kg)</text>
+            ${svgArrow(55, 112, 143, 112, '#10B981', 'Push = 30 N', { dx: -35, dy: -14 })}
+          </svg>
+        `,
+        labelA: "(a) Calculate the common acceleration of both crates:",
+        unitA: "m s⁻²",
+        ansA: 3.0,
+        tolA: 0.1,
+        labelF: "(b) Calculate the leftward N3L contact force exerted by Crate B on Crate A:",
+        unitF: "N",
+        ansF: 12,
+        tolF: 0.5,
+        solution: `
+          <strong>Step 1 — System Acceleration (a):</strong><br>
+          <em>a = 30 / (6.0 + 4.0) = 30 / 10.0 = <strong>3.0 m s⁻²</strong></em>.<br><br>
+          <strong>Step 2 — Isolate Crate B &amp; Apply Newton's 3rd Law:</strong><br>
+          The only horizontal force on Crate B is the contact push from Crate A: <em>F<sub>A on B</sub> = m<sub>B</sub>a = 4.0 &times; 3.0 = 12 N</em> to the right.<br>
+          By Newton's 3rd Law, Crate B pushes back to the left on Crate A with <strong>12 N</strong>.
+        `
+      },
+      {
+        title: "3. Stacked Blocks in an Accelerating Lift",
+        desc: "Block P (2.0 kg) rests on top of Block Q (5.0 kg) on the floor of a lift accelerating vertically upwards at 2.0 m s⁻². Take g = 9.81 m s⁻².",
+        svg: `
+          <svg viewBox="0 0 460 190" xmlns="http://www.w3.org/2000/svg">
+            <rect x="115" y="18" width="230" height="155" rx="6" fill="none" stroke="var(--diagram-stroke)" stroke-width="2.5"/>
+            <rect x="165" y="115" width="130" height="56" fill="#3B82F6" fill-opacity="0.22" stroke="#3B82F6" stroke-width="2.5"/>
+            <text x="230" y="147" text-anchor="middle" fill="var(--diagram-stroke)" font-size="11.5" font-weight="800">BLOCK Q (5.0 kg)</text>
+            <rect x="185" y="75" width="90" height="40" fill="#C8102E" fill-opacity="0.22" stroke="#C8102E" stroke-width="2.5"/>
+            <text x="230" y="99" text-anchor="middle" fill="var(--diagram-stroke)" font-size="11" font-weight="800">P (2.0 kg)</text>
+            ${svgArrow(375, 135, 375, 55, '#10B981', 'a = 2.0 m s⁻²', { dx: -35, dy: -16 })}
+          </svg>
+        `,
+        labelA: "(a) Calculate the upward normal contact force of Block Q on Block P:",
+        unitA: "N",
+        ansA: 23.6,
+        tolA: 0.2,
+        labelF: "(b) State the downward N3L contact force exerted by Block P on Block Q:",
+        unitF: "N",
+        ansF: 23.6,
+        tolF: 0.2,
+        solution: `
+          <strong>Step 1 — Free-Body Equation for Block P:</strong><br>
+          <em>R<sub>Q on P</sub> &minus; m<sub>P</sub>g = m<sub>P</sub>a</em><br>
+          <em>R<sub>Q on P</sub> = 2.0 &times; (9.81 + 2.0) = 23.62 N &approx; <strong>23.6 N</strong></em> upwards.<br><br>
+          <strong>Step 2 — Apply Newton's 3rd Law:</strong><br>
+          Because R<sub>Q on P</sub> and R<sub>P on Q</sub> form a normal contact N3L pair, Block P pushes downwards on Block Q with <strong>23.6 N</strong>.
+        `
+      },
+      {
+        title: "4. Locomotive Pulling Two Carriages",
+        desc: "A locomotive (40 000 kg) pulls Carriage 1 (15 000 kg) and Carriage 2 (15 000 kg) along a level frictionless railway track with an acceleration of 0.40 m s⁻².",
+        svg: `
+          <svg viewBox="0 0 460 190" xmlns="http://www.w3.org/2000/svg">
+            <line x1="20" y1="150" x2="440" y2="150" stroke="var(--diagram-stroke)" stroke-width="2.5"/>
+            <rect x="30" y="95" width="95" height="45" rx="4" fill="#3B82F6" fill-opacity="0.2" stroke="#3B82F6" stroke-width="2"/>
+            <text x="77" y="121" text-anchor="middle" fill="var(--diagram-stroke)" font-size="10" font-weight="800">CARRIAGE 2</text>
+            <line x1="125" y1="122" x2="155" y2="122" stroke="#F59E0B" stroke-width="3.5"/>
+            <rect x="155" y="95" width="95" height="45" rx="4" fill="#3B82F6" fill-opacity="0.2" stroke="#3B82F6" stroke-width="2"/>
+            <text x="202" y="121" text-anchor="middle" fill="var(--diagram-stroke)" font-size="10" font-weight="800">CARRIAGE 1</text>
+            <line x1="250" y1="122" x2="280" y2="122" stroke="#F59E0B" stroke-width="3.5"/>
+            <rect x="280" y="82" width="135" height="58" rx="5" fill="#C8102E" fill-opacity="0.22" stroke="#C8102E" stroke-width="2.5"/>
+            <text x="347" y="115" text-anchor="middle" fill="var(--diagram-stroke)" font-size="10.5" font-weight="800">LOCO (40 t)</text>
+          </svg>
+        `,
+        labelA: "(a) Calculate the total forward driving force exerted by the tracks on the locomotive:",
+        unitA: "N",
+        ansA: 28000,
+        tolA: 100,
+        labelF: "(b) Calculate the backward N3L pull exerted by Carriage 2 on Carriage 1:",
+        unitF: "N",
+        ansF: 6000,
+        tolF: 50,
+        solution: `
+          <strong>Step 1 — Total Driving Force on Whole Train:</strong><br>
+          Total mass = 40 000 + 15 000 + 15 000 = 70 000 kg.<br>
+          <em>F<sub>drive</sub> = 70 000 &times; 0.40 = <strong>28 000 N</strong></em> (28 kN).<br><br>
+          <strong>Step 2 — Coupling Between Carriage 1 &amp; Carriage 2:</strong><br>
+          Looking at Carriage 2 alone: <em>T<sub>1 on 2</sub> = 15 000 &times; 0.40 = 6000 N</em> forwards.<br>
+          By Newton's 3rd Law, Carriage 2 pulls backwards on Carriage 1 with <strong>6000 N</strong>.
+        `
+      }
+    ];
+
+    /* ========================================================================
+       5. EXAM-STYLE QUIZ QUESTION BANK (12 OCR A QUESTIONS)
+       ======================================================================== */
+    const QUIZ_BANK = [
+      {
+        topic: "Conceptual Rules",
+        q: "Which of the following is NOT a required condition for two forces to form a Newton's third law pair?",
+        options: [
+          "The two forces must act on the same object.",
+          "The two forces must be of the same fundamental type.",
+          "The two forces must have equal magnitudes.",
+          "The two forces must act in opposite directions along the same line."
+        ],
+        correct: 0,
+        explanation: "Newton's third law forces ALWAYS act on two DIFFERENT objects. If they acted on the same object, they would cancel out."
+      },
+      {
+        topic: "Pair Identification",
+        q: "A satellite orbits the Earth in a circular path due to gravity. What is the Newton's third law partner to the gravitational pull of the Earth on the satellite?",
+        options: [
+          "The centripetal force keeping the satellite in orbit.",
+          "The gravitational pull of the satellite on the Earth.",
+          "The normal reaction force from the atmosphere.",
+          "The forward tangential thrust of the satellite."
+        ],
+        correct: 1,
+        explanation: "Swap the two interacting objects (Earth & satellite) and keep the force type identical (gravitational): the gravitational pull of the satellite on the Earth."
+      },
+      {
+        topic: "Asymmetric Masses",
+        q: "A fully loaded 30-tonne lorry collides head-on with a 0.02 g insect. During the collision, how does the force exerted by the lorry on the insect compare to the force exerted by the insect on the lorry?",
+        options: [
+          "The lorry exerts a much larger force on the insect.",
+          "The insect exerts zero force on the lorry.",
+          "Both forces are strictly equal in magnitude.",
+          "The lorry exerts a larger force only if it is accelerating."
+        ],
+        correct: 2,
+        explanation: "By Newton's 3rd Law, the contact forces are strictly equal in magnitude at every instant. The insect suffers a vastly greater deceleration only because its mass is tiny (a = F/m)."
+      },
+      {
+        topic: "Misconception Spotting",
+        q: "A student stands motionless inside an elevator. Why are the student's weight and the upward normal contact force from the elevator floor NOT a Newton's third law pair?",
+        options: [
+          "Because the elevator is not accelerating.",
+          "Because both forces act on the student and are of different types.",
+          "Because the normal contact force is always slightly larger than weight.",
+          "Because weight is a vector whereas normal contact is a scalar."
+        ],
+        correct: 1,
+        explanation: "Both forces act on the same body (the student) and belong to different force types (gravitational vs. normal contact)."
+      },
+      {
+        topic: "Accelerating Systems",
+        q: "An elevator accelerates upwards at 2.0 m s⁻². Which statement about the normal contact force R (floor on passenger) and contact force N (passenger on floor) is true?",
+        options: [
+          "R is greater than N because the elevator accelerates upwards.",
+          "R and N are equal in magnitude at all times.",
+          "R and N are equal only when the elevator moves at constant speed.",
+          "N is greater than R due to the passenger's inertia."
+        ],
+        correct: 1,
+        explanation: "R (floor on passenger) and N (passenger on floor) form a Newton's 3rd Law pair, so they are ALWAYS equal in magnitude—even during acceleration! (R is greater than the passenger's weight, not greater than N)."
+      },
+      {
+        topic: "Pair Identification",
+        q: "A helicopter hovers stationary in mid-air by pushing air downwards with its rotor blades. Identify the Newton's third law pair to the downward push of the rotor blades on the air.",
+        options: [
+          "The weight of the helicopter acting downwards.",
+          "The upward lift force of the air pushing on the rotor blades.",
+          "The gravitational attraction between the helicopter and the air.",
+          "The atmospheric pressure pushing downwards on the cabin roof."
+        ],
+        correct: 1,
+        explanation: "Body A (rotor blades) pushes Body B (air) downwards; therefore Body B (air) pushes Body A (rotor blades) upwards with an equal and opposite contact force."
+      },
+      {
+        topic: "Pair Identification",
+        q: "A ladder leans against a smooth vertical wall. The wall exerts a horizontal normal contact force of 85 N to the right on the top of the ladder. What is the Newton's 3rd law partner force?",
+        options: [
+          "85 N frictional force to the left from the ground on the base of the ladder.",
+          "85 N normal contact force to the left exerted by the ladder on the wall.",
+          "85 N gravitational force acting downwards at the centre of mass of the ladder.",
+          "85 N tension inside the rungs of the ladder."
+        ],
+        correct: 1,
+        explanation: "Same type (normal contact), equal magnitude (85 N), opposite direction (to the left), and swapped objects (ladder on wall)."
+      },
+      {
+        topic: "Conceptual Rules",
+        q: "Why do Newton's third law action-reaction pairs never cancel each other out to give zero resultant force?",
+        options: [
+          "Because one force always acts slightly later than the other.",
+          "Because the two forces act on different objects.",
+          "Because friction always absorbs one of the forces.",
+          "Because one force is always larger when motion begins."
+        ],
+        correct: 1,
+        explanation: "You only sum forces acting on a SINGLE body when applying ΣF = ma. Since N3L pairs act on two separate bodies, they never appear on the same free-body diagram."
+      },
+      {
+        topic: "Pair Identification",
+        q: "A diver jumps downwards onto a flexible diving board, bending it downwards. What is the Newton's 3rd law pair to the upward elastic contact force of the board on the diver's feet?",
+        options: [
+          "The downward gravitational pull of the Earth on the diver.",
+          "The downward contact force of the diver's feet on the diving board.",
+          "The upward tension in the diving board's support bolts.",
+          "The air resistance acting upwards on the diver."
+        ],
+        correct: 1,
+        explanation: "Swap diver's feet and diving board: the downward contact force of the diver's feet pushing on the diving board."
+      },
+      {
+        topic: "Misconception Spotting",
+        q: "Two positively charged alpha particles repel each other in a vacuum. Which statement is correct?",
+        options: [
+          "The electrostatic forces are a Newton's 3rd law pair because they are equal, opposite, of the same type, and act on different particles.",
+          "They are not a Newton's 3rd law pair because there is no physical contact between them.",
+          "They are a Newton's 3rd law pair only if both particles are held stationary.",
+          "They are not a Newton's 3rd law pair because both particles accelerate away."
+        ],
+        correct: 0,
+        explanation: "Newton's 3rd law applies equally to non-contact field forces (gravitational, electrostatic, magnetic) and accelerating particles."
+      },
+      {
+        topic: "Pair Identification",
+        q: "A block slides down a rough inclined plane at constant velocity. What is the Newton's 3rd law partner to the kinetic friction force acting up the slope on the block?",
+        options: [
+          "The component of the block's weight acting down the slope.",
+          "The kinetic friction force acting down the slope exerted by the block on the plane.",
+          "The normal contact force exerted by the plane on the block.",
+          "The air resistance acting on the block."
+        ],
+        correct: 1,
+        explanation: "Kinetic friction of plane on block (up the slope) pairs with kinetic friction of block on plane (down the slope)."
+      },
+      {
+        topic: "Asymmetric Masses",
+        q: "An apple of mass 0.15 kg falls freely towards the Earth. While falling, the Earth pulls the apple downwards with a force of 1.47 N. What force does the apple exert on the Earth?",
+        options: [
+          "0 N until the apple hits the ground.",
+          "1.47 N upwards.",
+          "1.47 N downwards.",
+          "A tiny force proportional to 0.15 / (6 × 10²⁴)."
+        ],
+        correct: 1,
+        explanation: "By Newton's 3rd law, the apple pulls the Earth upwards with an exact gravitational force of 1.47 N."
+      }
+    ];
+
+    /* ========================================================================
+       6. PRINTABLE WORKSHEET & EXIT TICKET BANKS
+       ======================================================================== */
+    const WS_BANK_PART_A = [
+      {
+        q: "A hammer strikes a steel nail vertically downwards with a contact force of 650 N. State the Newton's third law partner to this force.",
+        marks: 2,
+        lines: 3,
+        ms: [
+          "[1] Contact / normal force of <u>650 N</u> acting <u>vertically upwards</u>",
+          "[1] Exerted by the <u>nail on the hammer</u>."
+        ],
+        note: "Both magnitude/direction/type and the two reversed objects are required for full 2 marks."
+      },
+      {
+        q: "The Earth exerts a gravitational attraction of 420 N on a communication satellite in orbit. State the Newton's third law partner to this force.",
+        marks: 2,
+        lines: 3,
+        ms: [
+          "[1] <u>Gravitational</u> force of <u>420 N</u> in the <u>opposite direction</u> (towards the satellite)",
+          "[1] Exerted by the <u>satellite on the Earth</u>."
+        ],
+        note: "Do not allow 'centripetal force' or 'reaction force' without specifying gravitational."
+      },
+      {
+        q: "A sprinter's shoe pushes backwards against the starting block with a force of 920 N at an angle of 30° below the horizontal. State the Newton's third law partner to this force.",
+        marks: 2,
+        lines: 3,
+        ms: [
+          "[1] Contact force of <u>920 N</u> acting forwards at <u>30° above the horizontal</u>",
+          "[1] Exerted by the <u>starting block on the sprinter's shoe</u>."
+        ],
+        note: "Accept 'opposite direction' if angle is clearly reversed."
+      },
+      {
+        q: "A negatively charged polythene rod attracts a neutral piece of paper upwards with an electrostatic force of 0.015 N. State the Newton's third law partner to this force.",
+        marks: 2,
+        lines: 3,
+        ms: [
+          "[1] <u>Electrostatic</u> attraction of <u>0.015 N</u> acting <u>downwards</u>",
+          "[1] Exerted by the <u>piece of paper on the polythene rod</u>."
+        ],
+        note: "Must explicitly state electrostatic force and reverse the objects."
+      },
+      {
+        q: "A tugboat pulls a barge forwards through water using a taut tow-rope with a tension of 14 kN. State the Newton's third law partner to the force of the tow-rope on the barge.",
+        marks: 2,
+        lines: 3,
+        ms: [
+          "[1] Tension / pulling force of <u>14 kN</u> acting <u>backwards</u>",
+          "[1] Exerted by the <u>barge on the tow-rope</u>."
+        ],
+        note: "Do not accept 'force of barge on tugboat' as they interact via the rope."
+      }
+    ];
+
+    const WS_BANK_PART_B = [
+      {
+        q: "A skydiver falls vertically downwards at a constant terminal velocity. A student claims: 'The skydiver's weight and the upward air resistance are equal and opposite, so they form a Newton's third law pair.' Explain two reasons why the student is incorrect.",
+        marks: 2,
+        lines: 4,
+        ms: [
+          "[1] Both forces act on the <u>same body</u> (the skydiver) (whereas Newton's 3rd law pairs act on two different bodies).",
+          "[1] The two forces are of <u>different types</u>: weight is gravitational whereas air resistance is a fluid drag/contact force."
+        ],
+        note: "Award 1 mark for each valid physical distinction clearly linked to the scenario."
+      },
+      {
+        q: "A 5.0 kg block rests motionless on a horizontal table. Explain why the gravitational pull of the Earth on the block and the upward normal contact force of the table on the block do NOT constitute a Newton's third law pair.",
+        marks: 2,
+        lines: 4,
+        ms: [
+          "[1] Both forces act on the <u>same object</u> (the 5.0 kg block) / they do not act on two different interacting bodies.",
+          "[1] They are <u>different types of force</u> (one is gravitational, the other is normal contact / electromagnetic)."
+        ],
+        note: "Ignore statements that 'they cancel out' unless linked to acting on the same body."
+      },
+      {
+        q: "A car travels along a straight flat road at a steady speed of 25 m s⁻¹. Explain why the forward driving force on the car and the backward resistive drag force on the car are an example of Newton's first law rather than Newton's third law.",
+        marks: 3,
+        lines: 5,
+        ms: [
+          "[1] Both forces act on the <u>same object</u> (the car), resulting in zero net/resultant force (Newton's 1st law).",
+          "[1] Newton's third law pairs must act on <u>two different objects</u>.",
+          "[1] Furthermore, driving force and aerodynamic drag are <u>not the same type</u> of interaction."
+        ],
+        note: "Full 3 marks require clear reference to both N1L (zero resultant force on one object) and N3L rules."
+      },
+      {
+        q: "During a tug-of-war match, Team A pulls left on a rope with 1500 N and Team B pulls right on the same rope with 1500 N, so the rope remains stationary. Explain why these two 1500 N forces are not a Newton's third law pair, and identify the true third law partner to Team A's pull.",
+        marks: 3,
+        lines: 5,
+        ms: [
+          "[1] Both 1500 N forces act on the <u>same body</u> (the rope), whereas Newton's 3rd law forces act on two different bodies.",
+          "[1] The true 3rd law partner is a <u>1500 N tension/pulling force to the right</u>",
+          "[1] Exerted by the <u>rope on Team A</u>."
+        ],
+        note: "3rd mark requires stating 'rope on Team A' specifically."
+      }
+    ];
+
+    const WS_BANK_PART_C = [
+      {
+        q: "The diagram below shows a rocket accelerating vertically upwards after launch by expelling hot exhaust gases downwards.<br>(a) Identify the Newton's third law pair of forces between the rocket and the exhaust gases. [2]<br>(b) Explain how Newton's third law allows the rocket to accelerate even in the vacuum of space where there is no air to push against. [2]",
+        marks: 4,
+        lines: 6,
+        svg: `
+          <svg viewBox="0 0 360 150" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="180,12 204,48 204,92 156,92 156,48" fill="#F3F4F6" stroke="#111115" stroke-width="2"/>
+            <text x="180" y="68" text-anchor="middle" font-size="10" font-weight="700" fill="#111115">ROCKET</text>
+            <ellipse cx="180" cy="126" rx="34" ry="14" fill="none" stroke="#111115" stroke-width="1.5" stroke-dasharray="4,3"/>
+            <text x="180" y="130" text-anchor="middle" font-size="9" font-weight="700" fill="#111115">EXHAUST GAS</text>
+            <line x1="180" y1="45" x2="180" y2="8" stroke="#111115" stroke-width="2.5"/>
+            <polygon points="180,5 175,13 185,13" fill="#111115"/>
+            <line x1="180" y1="115" x2="180" y2="146" stroke="#111115" stroke-width="2.5"/>
+            <polygon points="180,149 175,141 185,141" fill="#111115"/>
+          </svg>
+        `,
+        ms: [
+          "[1] (a) Downward contact/pressure force of <u>rocket on exhaust gases</u>",
+          "[1] (a) Upward contact/pressure force of <u>exhaust gases on rocket</u> (equal in magnitude).",
+          "[1] (b) The rocket engine exerts a downward force on the fuel/gas particles as they are ejected.",
+          "[1] (b) By Newton's 3rd law, the gas particles exert an <u>equal and opposite upward force on the rocket</u> without needing external air."
+        ],
+        note: "Accept reference to conservation of momentum if explicitly linked to equal and opposite forces."
+      },
+      {
+        q: "A small car of mass 900 kg collides head-on with a stationary heavy van of mass 2700 kg. During the impact, the average contact force exerted by the van on the car is 18 kN.<br>(a) State the magnitude and direction of the average contact force exerted by the car on the van. [2]<br>(b) Explain why the car experiences a much greater magnitude of deceleration than the van during the collision. [2]",
+        marks: 4,
+        lines: 6,
+        svg: `
+          <svg viewBox="0 0 360 120" xmlns="http://www.w3.org/2000/svg">
+            <line x1="20" y1="95" x2="340" y2="95" stroke="#111115" stroke-width="2"/>
+            <rect x="65" y="55" width="75" height="35" rx="4" fill="#F3F4F6" stroke="#111115" stroke-width="2"/>
+            <text x="102" y="76" text-anchor="middle" font-size="10" font-weight="700" fill="#111115">CAR 900 kg</text>
+            <rect x="185" y="38" width="110" height="52" rx="4" fill="#E5E7EB" stroke="#111115" stroke-width="2"/>
+            <text x="240" y="68" text-anchor="middle" font-size="10" font-weight="700" fill="#111115">VAN 2700 kg</text>
+          </svg>
+        `,
+        ms: [
+          "[1] (a) Magnitude: <u>18 kN</u> (or 18 000 N).",
+          "[1] (a) Direction: <u>Opposite</u> to the force on the car (forwards / in the car's initial direction of travel).",
+          "[1] (b) Both vehicles experience the <u>same magnitude of resultant force</u> (18 kN) by Newton's 3rd law.",
+          "[1] (b) Since <u>a = F / m</u> (Newton's 2nd law) and the car's mass is 3 times smaller, its deceleration is 3 times larger."
+        ],
+        note: "Formula a = F/m or F = ma must be cited for the second mark in (b)."
+      },
+      {
+        q: "A 1.2 kg book sits on top of a 4.0 kg wooden box, which rests on a horizontal floor.<br>(a) State the magnitude and direction of the normal contact force exerted by the book on the wooden box. [2]<br>(b) State the magnitude of the upward normal contact force exerted by the floor on the wooden box, explaining your reasoning. [2]",
+        marks: 4,
+        lines: 6,
+        svg: `
+          <svg viewBox="0 0 360 135" xmlns="http://www.w3.org/2000/svg">
+            <line x1="40" y1="115" x2="320" y2="115" stroke="#111115" stroke-width="2"/>
+            <rect x="115" y="65" width="130" height="50" fill="#E5E7EB" stroke="#111115" stroke-width="2"/>
+            <text x="180" y="94" text-anchor="middle" font-size="10" font-weight="700" fill="#111115">BOX (4.0 kg)</text>
+            <rect x="135" y="37" width="90" height="28" fill="#F3F4F6" stroke="#111115" stroke-width="2"/>
+            <text x="180" y="55" text-anchor="middle" font-size="10" font-weight="700" fill="#111115">BOOK (1.2 kg)</text>
+          </svg>
+        `,
+        ms: [
+          "[1] (a) Magnitude: 1.2 × 9.81 = <u>11.8 N</u> (accept 12 N using g = 10).",
+          "[1] (a) Direction: <u>Vertically downwards</u>.",
+          "[1] (b) Magnitude: (1.2 + 4.0) × 9.81 = <u>51.0 N</u> (accept 52 N).",
+          "[1] (b) Box is in equilibrium (N1L), so upward floor force balances both the box's weight (39.2 N) and the downward contact force from the book (11.8 N)."
+        ],
+        note: "Use g = 9.81 m s⁻² per OCR A data sheet."
+      }
+    ];
+
+    const EXIT_TICKET_SETS = [
+      [
+        {
+          q: "1. List the 4 conditions required for two forces to be a Newton's 3rd Law pair. [2]",
+          lines: 2,
+          ans: "Equal magnitude, opposite direction, same type of force, act on two different bodies."
+        },
+        {
+          q: "2. State the Newton's 3rd Law pair to the 750 N downward gravitational pull of the Earth on a student. [2]",
+          lines: 2,
+          ans: "750 N upward gravitational pull exerted by the student on the Earth."
+        },
+        {
+          q: "3. Why are a stationary mug's weight and the table's upward contact force NOT a 3rd Law pair? [1]",
+          lines: 2,
+          ans: "Both act on the same object (the mug) and are different types of force."
+        }
+      ],
+      [
+        {
+          q: "1. Why do Newton's 3rd Law action-reaction pairs never cancel out? [1]",
+          lines: 2,
+          ans: "Because the two forces act on two different bodies."
+        },
+        {
+          q: "2. A swimmer pushes water backwards with 110 N of contact force. State the Newton's 3rd Law partner. [2]",
+          lines: 2,
+          ans: "110 N forward contact force exerted by the water on the swimmer."
+        },
+        {
+          q: "3. A 20-tonne bus hits a 1-tonne car. Which vehicle experiences the larger impact force? Explain. [2]",
+          lines: 2,
+          ans: "Neither—both experience the exact same magnitude of force by Newton's 3rd Law."
+        }
+      ],
+      [
+        {
+          q: "1. A skydiver falls at terminal velocity. Are weight and air resistance a 3rd Law pair? Give two reasons. [2]",
+          lines: 2,
+          ans: "No: both act on the same body (skydiver) and are different force types (gravity vs. drag)."
+        },
+        {
+          q: "2. State the Newton's 3rd Law pair to a 55 N magnetic repulsion of Magnet X to the right on Magnet Y. [2]",
+          lines: 2,
+          ans: "55 N magnetic repulsion to the left exerted by Magnet Y on Magnet X."
+        },
+        {
+          q: "3. In a coupled car-and-caravan system, how does N3L link their individual F = ma equations? [1]",
+          lines: 2,
+          ans: "The forward tension on the caravan equals the backward tension on the car."
+        }
+      ]
+    ];
+
+    /* ========================================================================
+       7. GLOBAL CONTROLS (THEME, SOUND, CLASSROOM MODE, TABS)
+       ======================================================================== */
+    const savedState = Storage.load();
+
+    // Theme Toggle
+    const themeToggleBtn = document.getElementById('theme-toggle-btn');
+    const themeIcon = document.getElementById('theme-icon');
+    const themeLabel = document.getElementById('theme-label');
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      themeIcon.textContent = theme === 'dark' ? '☀️' : '🌙';
+      themeLabel.textContent = theme === 'dark' ? 'Light Mode' : 'Dark Mode';
+    }
+    if (savedState.theme) applyTheme(savedState.theme);
+
+    themeToggleBtn.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      Storage.save({ theme: next });
+    });
+
+    // Sound Toggle
+    const soundToggleBtn = document.getElementById('sound-toggle-btn');
+    const soundIcon = document.getElementById('sound-icon');
+    const soundLabel = document.getElementById('sound-label');
+
+    soundToggleBtn.addEventListener('click', () => {
+      const active = SoundEngine.toggle();
+      soundIcon.textContent = active ? '🔊' : '🔇';
+      soundLabel.textContent = active ? 'Sound: ON' : 'Sound: OFF';
+      soundToggleBtn.classList.toggle('muted', !active);
+    });
+
+    // Classroom Projection Mode Toggle
+    const classroomToggleBtn = document.getElementById('classroom-toggle-btn');
+    const classroomLabel = document.getElementById('classroom-label');
+    let classroomMode = false;
+
+    classroomToggleBtn.addEventListener('click', () => {
+      classroomMode = !classroomMode;
+      document.body.classList.toggle('classroom-mode', classroomMode);
+      classroomToggleBtn.classList.toggle('active-toggle', classroomMode);
+      classroomLabel.textContent = classroomMode ? 'Classroom: ON' : 'Classroom Mode';
+    });
+
+    // Main Navigation Tabs
+    const navTabs = document.querySelectorAll('.nav-tab');
+    const tabSections = document.querySelectorAll('.tab-section');
+
+    navTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        navTabs.forEach(t => t.classList.remove('active'));
+        tabSections.forEach(s => s.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById(tab.dataset.tab).classList.add('active');
+      });
+    });
+
+    /* ========================================================================
+       8. SECTION 2 LOGIC: INTERACTIVE SCENARIOS + SPLIT FBD + RULE REVEAL
+       ======================================================================== */
+    let scenariosOrder = [...SCENARIOS_DATA];
+    let currentScenarioIdx = 0;
+    let scenarioResults = savedState.scenarioResults || {};
+    let isSplitFbdView = false;
+    let revealedRulesCount = 0;
+
+    const scenarioDotsEl = document.getElementById('scenario-dots');
+    const scenarioCounterEl = document.getElementById('scenario-counter');
+    const scenarioScoreEl = document.getElementById('scenario-score');
+    const diagramViewLabelEl = document.getElementById('diagram-view-label');
+    const toggleFbdBtn = document.getElementById('toggle-fbd-btn');
+    const scenarioSvgEl = document.getElementById('scenario-svg-container');
+    const scenarioLegendEl = document.getElementById('scenario-legend');
+    const scenarioTitleEl = document.getElementById('scenario-title');
+    const scenarioDescEl = document.getElementById('scenario-desc');
+    const revealRuleBtn = document.getElementById('reveal-rule-btn');
+    const scaffoldRulesListEl = document.getElementById('scaffold-rules-list');
+    const scenarioOptionsEl = document.getElementById('scenario-options');
+    const scenarioFeedbackEl = document.getElementById('scenario-feedback');
+    const feedbackHeaderEl = document.getElementById('feedback-header');
+    const feedbackRulesEl = document.getElementById('feedback-rules');
+    const feedbackExplanationEl = document.getElementById('feedback-explanation');
+    const scenarioCardEl = document.getElementById('scenario-card');
+
+    function updateScenarioScoreBadge() {
+      const entries = Object.values(scenarioResults);
+      const totalAnswered = entries.length;
+      const totalCorrect = entries.filter(r => r.correct).length;
+      scenarioScoreEl.textContent = `Score: ${totalCorrect} / ${totalAnswered}`;
+    }
+
+    function renderScenarioDots() {
+      scenarioDotsEl.innerHTML = '';
+      scenariosOrder.forEach((sc, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'dot-btn';
+        btn.textContent = idx + 1;
+        if (idx === currentScenarioIdx) btn.classList.add('active');
+        const res = scenarioResults[sc.id];
+        if (res) {
+          btn.classList.add(res.correct ? 'solved-correct' : 'solved-wrong');
+        }
+        btn.addEventListener('click', () => {
+          currentScenarioIdx = idx;
+          revealedRulesCount = 0;
+          renderCurrentScenario();
+        });
+        scenarioDotsEl.appendChild(btn);
+      });
+    }
+
+    function renderDiagramView() {
+      const sc = scenariosOrder[currentScenarioIdx];
+      if (isSplitFbdView) {
+        scenarioSvgEl.innerHTML = sc.svgSplit;
+        diagramViewLabelEl.textContent = "View: Split Free-Body Diagrams";
+        toggleFbdBtn.textContent = "🔄 Show Combined Scene";
+        toggleFbdBtn.classList.add('active-fbd');
+      } else {
+        scenarioSvgEl.innerHTML = sc.svgCombined;
+        diagramViewLabelEl.textContent = "View: Combined System";
+        toggleFbdBtn.textContent = "🔀 Split into Free-Body Diagrams";
+        toggleFbdBtn.classList.remove('active-fbd');
+      }
+    }
+
+    function renderScaffoldRules() {
+      const sc = scenariosOrder[currentScenarioIdx];
+      const r = sc.rules;
+      const items = [
+        `${r.equal ? '✅' : '❌'} 1. Equal Magnitude`,
+        `${r.opposite ? '✅' : '❌'} 2. Opposite Direction`,
+        `${r.sameType ? '✅' : '❌'} 3. Same Force Type`,
+        `${r.diffBodies ? '✅' : '❌'} 4. Two Different Bodies`
+      ];
+      revealRuleBtn.textContent = revealedRulesCount < 4
+        ? `🔍 Reveal Next Golden Rule (${revealedRulesCount}/4)`
+        : `✅ All 4 Golden Rules Revealed`;
+      revealRuleBtn.disabled = revealedRulesCount >= 4;
+
+      scaffoldRulesListEl.innerHTML = items
+        .slice(0, revealedRulesCount)
+        .map(txt => `<div class="scaffold-pill">${txt}</div>`)
+        .join('');
+    }
+
+    function renderCurrentScenario() {
+      const sc = scenariosOrder[currentScenarioIdx];
+      scenarioCounterEl.textContent = `Scenario ${currentScenarioIdx + 1} of ${scenariosOrder.length}`;
+      updateScenarioScoreBadge();
+      renderScenarioDots();
+      renderDiagramView();
+      renderScaffoldRules();
+
+      scenarioLegendEl.innerHTML = sc.vectors.map(v => `
+        <div class="legend-item">
+          <span class="legend-swatch" style="background-color: ${v.color};"></span>
+          <span>${v.label}</span>
+        </div>
+      `).join('');
+
+      scenarioTitleEl.textContent = sc.title;
+      scenarioDescEl.textContent = sc.desc;
+
+      const existing = scenarioResults[sc.id];
+      scenarioOptionsEl.innerHTML = '';
+
+      sc.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'option-btn';
+        btn.innerHTML = `<span><strong>${idx + 1}.</strong> ${optText}</span>`;
+
+        if (existing) {
+          btn.disabled = true;
+          if (idx === sc.correctIndex) {
+            btn.classList.add('correct-choice');
+            btn.innerHTML += '<span>✅</span>';
+          } else if (idx === existing.chosenIdx && !existing.correct) {
+            btn.classList.add('wrong-choice');
+            btn.innerHTML += '<span>❌</span>';
+          }
+        } else {
+          btn.addEventListener('click', () => handleScenarioAnswer(idx));
+        }
+        scenarioOptionsEl.appendChild(btn);
+      });
+
+      if (existing) {
+        showScenarioFeedback(sc, existing.correct);
+      } else {
+        scenarioFeedbackEl.className = 'feedback-panel';
+      }
+
+      document.getElementById('prev-scenario-btn').disabled = currentScenarioIdx === 0;
+      document.getElementById('next-scenario-btn').disabled = currentScenarioIdx === scenariosOrder.length - 1;
+    }
+
+    function showScenarioFeedback(sc, isCorrect) {
+      scenarioFeedbackEl.className = `feedback-panel visible ${isCorrect ? 'success' : 'error'}`;
+      feedbackHeaderEl.textContent = isCorrect
+        ? "🎉 Correct! Spot-on Physics analysis."
+        : "🚨 Incorrect! Check the 4 Golden Rules below.";
+
+      const r = sc.rules;
+      feedbackRulesEl.innerHTML = `
+        <div class="rule-check-item">${r.equal ? '✅' : '❌'} 1. Equal Magnitude</div>
+        <div class="rule-check-item">${r.opposite ? '✅' : '❌'} 2. Opposite Direction</div>
+        <div class="rule-check-item">${r.sameType ? '✅' : '❌'} 3. Same Force Type</div>
+        <div class="rule-check-item">${r.diffBodies ? '✅' : '❌'} 4. Two Different Bodies</div>
+      `;
+      feedbackExplanationEl.textContent = sc.explanation;
+    }
+
+    function handleScenarioAnswer(chosenIdx) {
+      const sc = scenariosOrder[currentScenarioIdx];
+      if (scenarioResults[sc.id]) return;
+
+      const isCorrect = chosenIdx === sc.correctIndex;
+      scenarioResults[sc.id] = { answered: true, correct: isCorrect, chosenIdx };
+      Storage.save({ scenarioResults });
+
+      if (isCorrect) {
+        SoundEngine.playCorrect();
+        VisualFX.launchFireworks();
+      } else {
+        SoundEngine.playIncorrect();
+        VisualFX.triggerErrorFlash(scenarioCardEl);
+      }
+
+      renderCurrentScenario();
+    }
+
+    toggleFbdBtn.addEventListener('click', () => {
+      isSplitFbdView = !isSplitFbdView;
+      renderDiagramView();
+    });
+
+    revealRuleBtn.addEventListener('click', () => {
+      if (revealedRulesCount < 4) {
+        revealedRulesCount++;
+        renderScaffoldRules();
+      }
+    });
+
+    document.getElementById('prev-scenario-btn').addEventListener('click', () => {
+      if (currentScenarioIdx > 0) {
+        currentScenarioIdx--;
+        revealedRulesCount = 0;
+        renderCurrentScenario();
+      }
+    });
+
+    document.getElementById('next-scenario-btn').addEventListener('click', () => {
+      if (currentScenarioIdx < scenariosOrder.length - 1) {
+        currentScenarioIdx++;
+        revealedRulesCount = 0;
+        renderCurrentScenario();
+      }
+    });
+
+    document.getElementById('shuffle-scenarios-btn').addEventListener('click', () => {
+      scenariosOrder = [...SCENARIOS_DATA].sort(() => Math.random() - 0.5);
+      currentScenarioIdx = 0;
+      revealedRulesCount = 0;
+      renderCurrentScenario();
+    });
+
+    document.getElementById('reset-scenarios-btn').addEventListener('click', () => {
+      scenarioResults = {};
+      Storage.save({ scenarioResults: {} });
+      currentScenarioIdx = 0;
+      revealedRulesCount = 0;
+      renderCurrentScenario();
+    });
+
+    // Global Keyboard Shortcuts (Especially useful in Classroom Projection Mode)
+    document.addEventListener('keydown', (e) => {
+      if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+      const scenariosActive = document.getElementById('tab-scenarios').classList.contains('active');
+      if (!scenariosActive) return;
+
+      if (e.key === 'ArrowRight' && currentScenarioIdx < scenariosOrder.length - 1) {
+        currentScenarioIdx++;
+        revealedRulesCount = 0;
+        renderCurrentScenario();
+      } else if (e.key === 'ArrowLeft' && currentScenarioIdx > 0) {
+        currentScenarioIdx--;
+        revealedRulesCount = 0;
+        renderCurrentScenario();
+      } else if (e.key.toLowerCase() === 'f') {
+        isSplitFbdView = !isSplitFbdView;
+        renderDiagramView();
+      } else if (e.key.toLowerCase() === 'h') {
+        if (revealedRulesCount < 4) {
+          revealedRulesCount++;
+          renderScaffoldRules();
+        }
+      } else if (['1', '2', '3', '4'].includes(e.key)) {
+        const optIdx = parseInt(e.key, 10) - 1;
+        const sc = scenariosOrder[currentScenarioIdx];
+        if (optIdx < sc.options.length && !scenarioResults[sc.id]) {
+          handleScenarioAnswer(optIdx);
+        }
+      }
+    });
+
+    renderCurrentScenario();
+
+    /* ========================================================================
+       9. SECTION 3 LOGIC: OCR EXAM SKILLS LAB
+       ======================================================================== */
+    const labSubBtns = document.querySelectorAll('.lab-subbtn');
+    const labPanels = document.querySelectorAll('.lab-panel');
+    const labCardEl = document.getElementById('lab-card');
+
+    labSubBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        labSubBtns.forEach(b => b.classList.remove('active-sub'));
+        labPanels.forEach(p => p.classList.remove('active'));
+        btn.classList.add('active-sub');
+        document.getElementById(btn.dataset.sub).classList.add('active');
+      });
+    });
+
+    // --- 9A. 2-Mark Sentence Builder ---
+    let sbIndex = 0;
+    const sbCounterEl = document.getElementById('sb-counter');
+    const sbPromptEl = document.getElementById('sb-prompt-text');
+    const sbSelType = document.getElementById('sb-sel-type');
+    const sbSelMag = document.getElementById('sb-sel-mag');
+    const sbSelDir = document.getElementById('sb-sel-dir');
+    const sbSelActor = document.getElementById('sb-sel-actor');
+    const sbSelTarget = document.getElementById('sb-sel-target');
+    const sbFeedbackEl = document.getElementById('sb-feedback');
+    const sbFeedbackHeaderEl = document.getElementById('sb-feedback-header');
+    const sbFeedbackExpEl = document.getElementById('sb-feedback-exp');
+
+    function populateSelect(sel, items, placeholder) {
+      sel.innerHTML = `<option value="">-- ${placeholder} --</option>` +
+        items.map(val => `<option value="${val}">${val}</option>`).join('');
+    }
+
+    function renderSentenceBuilder() {
+      const item = LAB_SENTENCE_DATA[sbIndex];
+      sbCounterEl.textContent = `Challenge ${sbIndex + 1} of ${LAB_SENTENCE_DATA.length}`;
+      sbPromptEl.textContent = item.prompt;
+      populateSelect(sbSelType, item.types, "force type");
+      populateSelect(sbSelMag, item.mags, "magnitude");
+      populateSelect(sbSelDir, item.dirs, "direction");
+      populateSelect(sbSelActor, item.actors, "object B");
+      populateSelect(sbSelTarget, item.targets, "object A");
+      sbFeedbackEl.className = 'feedback-panel';
+      document.getElementById('sb-prev-btn').disabled = sbIndex === 0;
+      document.getElementById('sb-next-btn').disabled = sbIndex === LAB_SENTENCE_DATA.length - 1;
+    }
+
+    document.getElementById('sb-check-btn').addEventListener('click', () => {
+      const item = LAB_SENTENCE_DATA[sbIndex];
+      const c = item.correct;
+      const mark1 = sbSelType.value === c.type && sbSelMag.value === c.mag && sbSelDir.value === c.dir;
+      const mark2 = sbSelActor.value === c.actor && sbSelTarget.value === c.target;
+      const marks = (mark1 ? 1 : 0) + (mark2 ? 1 : 0);
+
+      if (marks === 2) {
+        SoundEngine.playCorrect();
+        VisualFX.launchFireworks();
+        sbFeedbackEl.className = 'feedback-panel visible success';
+        sbFeedbackHeaderEl.textContent = "🎉 2 / 2 Marks! Full OCR A Exam Credit.";
+      } else {
+        SoundEngine.playIncorrect();
+        VisualFX.triggerErrorFlash(labCardEl);
+        sbFeedbackEl.className = 'feedback-panel visible error';
+        sbFeedbackHeaderEl.textContent = `🚨 ${marks} / 2 Marks — Check the missing details below.`;
+      }
+      sbFeedbackExpEl.textContent = item.explanation;
+    });
+
+    document.getElementById('sb-prev-btn').addEventListener('click', () => {
+      if (sbIndex > 0) { sbIndex--; renderSentenceBuilder(); }
+    });
+    document.getElementById('sb-next-btn').addEventListener('click', () => {
+      if (sbIndex < LAB_SENTENCE_DATA.length - 1) { sbIndex++; renderSentenceBuilder(); }
+    });
+    renderSentenceBuilder();
+
+    // --- 9B. Be The Examiner ---
+    let exIndex = 0;
+    const exCounterEl = document.getElementById('ex-counter');
+    const exQuestionEl = document.getElementById('ex-question');
+    const exAwardedEl = document.getElementById('ex-awarded-marks');
+    const exStudentTextEl = document.getElementById('ex-student-text');
+    const exOptionsEl = document.getElementById('ex-options');
+    const exFeedbackEl = document.getElementById('ex-feedback');
+    const exFeedbackHeaderEl = document.getElementById('ex-feedback-header');
+    const exFeedbackExpEl = document.getElementById('ex-feedback-exp');
+
+    function renderExaminer() {
+      const item = LAB_EXAMINER_DATA[exIndex];
+      exCounterEl.textContent = `Script ${exIndex + 1} of ${LAB_EXAMINER_DATA.length}`;
+      exQuestionEl.textContent = item.q;
+      exAwardedEl.textContent = item.awarded;
+      exStudentTextEl.textContent = item.studentText;
+      exFeedbackEl.className = 'feedback-panel';
+
+      exOptionsEl.innerHTML = '';
+      item.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'option-btn';
+        btn.innerHTML = `<span>${opt}</span>`;
+        btn.addEventListener('click', () => {
+          const allBtns = exOptionsEl.querySelectorAll('.option-btn');
+          allBtns.forEach((b, i) => {
+            b.disabled = true;
+            if (i === item.correct) { b.classList.add('correct-choice'); b.innerHTML += '<span>✅</span>'; }
+            else if (i === idx && idx !== item.correct) { b.classList.add('wrong-choice'); b.innerHTML += '<span>❌</span>'; }
+          });
+
+          if (idx === item.correct) {
+            SoundEngine.playCorrect();
+            VisualFX.launchFireworks();
+            exFeedbackEl.className = 'feedback-panel visible success';
+            exFeedbackHeaderEl.textContent = "🎉 Spot on, Examiner!";
+          } else {
+            SoundEngine.playIncorrect();
+            VisualFX.triggerErrorFlash(labCardEl);
+            exFeedbackEl.className = 'feedback-panel visible error';
+            exFeedbackHeaderEl.textContent = "🚨 Not quite — read the Principal Examiner's note:";
+          }
+          exFeedbackExpEl.textContent = item.explanation;
+        });
+        exOptionsEl.appendChild(btn);
+      });
+
+      document.getElementById('ex-prev-btn').disabled = exIndex === 0;
+      document.getElementById('ex-next-btn').disabled = exIndex === LAB_EXAMINER_DATA.length - 1;
+    }
+
+    document.getElementById('ex-prev-btn').addEventListener('click', () => {
+      if (exIndex > 0) { exIndex--; renderExaminer(); }
+    });
+    document.getElementById('ex-next-btn').addEventListener('click', () => {
+      if (exIndex < LAB_EXAMINER_DATA.length - 1) { exIndex++; renderExaminer(); }
+    });
+    renderExaminer();
+
+    // --- 9C. Coupled-Body F=ma Bridge ---
+    let cpIndex = 0;
+    const cpCounterEl = document.getElementById('cp-counter');
+    const cpSvgEl = document.getElementById('cp-svg-container');
+    const cpTitleEl = document.getElementById('cp-title');
+    const cpDescEl = document.getElementById('cp-desc');
+    const cpLabelA = document.getElementById('cp-label-a');
+    const cpUnitA = document.getElementById('cp-unit-a');
+    const cpInputA = document.getElementById('cp-input-a');
+    const cpLabelF = document.getElementById('cp-label-f');
+    const cpUnitF = document.getElementById('cp-unit-f');
+    const cpInputF = document.getElementById('cp-input-f');
+    const cpFeedbackEl = document.getElementById('cp-feedback');
+    const cpFeedbackHeaderEl = document.getElementById('cp-feedback-header');
+    const cpFeedbackExpEl = document.getElementById('cp-feedback-exp');
+
+    function renderCoupled() {
+      const item = LAB_COUPLED_DATA[cpIndex];
+      cpCounterEl.textContent = `Problem ${cpIndex + 1} of ${LAB_COUPLED_DATA.length}`;
+      cpSvgEl.innerHTML = item.svg;
+      cpTitleEl.textContent = item.title;
+      cpDescEl.textContent = item.desc;
+      cpLabelA.textContent = item.labelA;
+      cpUnitA.textContent = item.unitA;
+      cpLabelF.textContent = item.labelF;
+      cpUnitF.textContent = item.unitF;
+      cpInputA.value = '';
+      cpInputF.value = '';
+      cpFeedbackEl.className = 'feedback-panel';
+      document.getElementById('cp-prev-btn').disabled = cpIndex === 0;
+      document.getElementById('cp-next-btn').disabled = cpIndex === LAB_COUPLED_DATA.length - 1;
+    }
+
+    document.getElementById('cp-check-btn').addEventListener('click', () => {
+      const item = LAB_COUPLED_DATA[cpIndex];
+      const valA = parseFloat(cpInputA.value);
+      const valF = parseFloat(cpInputF.value);
+      const okA = !isNaN(valA) && Math.abs(valA - item.ansA) <= item.tolA;
+      const okF = !isNaN(valF) && Math.abs(valF - item.ansF) <= item.tolF;
+
+      if (okA && okF) {
+        SoundEngine.playCorrect();
+        VisualFX.launchFireworks();
+        cpFeedbackEl.className = 'feedback-panel visible success';
+        cpFeedbackHeaderEl.textContent = "🎉 Both values correct! Excellent multi-body mechanics.";
+      } else {
+        SoundEngine.playIncorrect();
+        VisualFX.triggerErrorFlash(labCardEl);
+        cpFeedbackEl.className = 'feedback-panel visible error';
+        cpFeedbackHeaderEl.textContent = `🚨 Check your values (Part a: ${okA ? '✅' : '❌'} | Part b: ${okF ? '✅' : '❌'})`;
+      }
+      cpFeedbackExpEl.innerHTML = item.solution;
+    });
+
+    document.getElementById('cp-solution-btn').addEventListener('click', () => {
+      const item = LAB_COUPLED_DATA[cpIndex];
+      cpFeedbackEl.className = 'feedback-panel visible success';
+      cpFeedbackHeaderEl.textContent = "📖 Worked Step-by-Step Solution";
+      cpFeedbackExpEl.innerHTML = item.solution;
+    });
+
+    document.getElementById('cp-prev-btn').addEventListener('click', () => {
+      if (cpIndex > 0) { cpIndex--; renderCoupled(); }
+    });
+    document.getElementById('cp-next-btn').addEventListener('click', () => {
+      if (cpIndex < LAB_COUPLED_DATA.length - 1) { cpIndex++; renderCoupled(); }
+    });
+    renderCoupled();
+
+    /* ========================================================================
+       10. SECTION 4 LOGIC: EXAM-STYLE QUIZ
+       ======================================================================== */
+    let activeQuizQuestions = [];
+    let quizIndex = 0;
+    let quizScore = 0;
+    let quizAnsweredCurrent = false;
+    let quizTopicStats = {};
+    let bestQuizScore = savedState.bestQuizScore ?? null;
+
+    const quizCardEl = document.getElementById('quiz-card');
+    const quizBestScoreEl = document.getElementById('quiz-best-score');
+    const quizLiveScoreEl = document.getElementById('quiz-live-score');
+    const quizProgressFillEl = document.getElementById('quiz-progress-fill');
+    const quizActiveContainer = document.getElementById('quiz-active-container');
+    const quizSummaryContainer = document.getElementById('quiz-summary-container');
+    const quizQNumberEl = document.getElementById('quiz-q-number');
+    const quizQTopicEl = document.getElementById('quiz-q-topic');
+    const quizQuestionTextEl = document.getElementById('quiz-question-text');
+    const quizOptionsEl = document.getElementById('quiz-options');
+    const quizFeedbackEl = document.getElementById('quiz-feedback');
+    const quizFeedbackHeaderEl = document.getElementById('quiz-feedback-header');
+    const quizFeedbackExpEl = document.getElementById('quiz-feedback-explanation');
+    const quizNextBtn = document.getElementById('quiz-next-btn');
+
+    function updateBestScoreBadge() {
+      quizBestScoreEl.textContent = bestQuizScore !== null ? `Best: ${bestQuizScore} / 10` : 'Best: --';
+    }
+    updateBestScoreBadge();
+
+    function startNewQuiz() {
+      activeQuizQuestions = [...QUIZ_BANK].sort(() => Math.random() - 0.5).slice(0, 10);
+      quizIndex = 0;
+      quizScore = 0;
+      quizTopicStats = {};
+      quizActiveContainer.style.display = 'block';
+      quizSummaryContainer.style.display = 'none';
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const qObj = activeQuizQuestions[quizIndex];
+      quizAnsweredCurrent = false;
+
+      quizLiveScoreEl.textContent = `Score: ${quizScore} / ${activeQuizQuestions.length}`;
+      quizProgressFillEl.style.width = `${((quizIndex + 1) / activeQuizQuestions.length) * 100}%`;
+      quizQNumberEl.textContent = `Question ${quizIndex + 1} of ${activeQuizQuestions.length}`;
+      quizQTopicEl.textContent = `Topic: ${qObj.topic}`;
+      quizQuestionTextEl.textContent = qObj.q;
+
+      quizFeedbackEl.className = 'feedback-panel';
+      quizNextBtn.style.display = 'none';
+      quizNextBtn.textContent = quizIndex === activeQuizQuestions.length - 1 ? "View Final Results →" : "Next Question →";
+
+      quizOptionsEl.innerHTML = '';
+      qObj.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'option-btn';
+        btn.innerHTML = `<span><strong>${String.fromCharCode(65 + idx)}.</strong> ${opt}</span>`;
+        btn.addEventListener('click', () => handleQuizAnswer(idx));
+        quizOptionsEl.appendChild(btn);
+      });
+    }
+
+    function handleQuizAnswer(chosenIdx) {
+      if (quizAnsweredCurrent) return;
+      quizAnsweredCurrent = true;
+
+      const qObj = activeQuizQuestions[quizIndex];
+      const isCorrect = chosenIdx === qObj.correct;
+
+      if (!quizTopicStats[qObj.topic]) {
+        quizTopicStats[qObj.topic] = { correct: 0, total: 0 };
+      }
+      quizTopicStats[qObj.topic].total++;
+
+      if (isCorrect) {
+        quizScore++;
+        quizTopicStats[qObj.topic].correct++;
+        SoundEngine.playCorrect();
+        VisualFX.launchFireworks();
+      } else {
+        SoundEngine.playIncorrect();
+        VisualFX.triggerErrorFlash(quizCardEl);
+      }
+
+      quizLiveScoreEl.textContent = `Score: ${quizScore} / ${activeQuizQuestions.length}`;
+
+      const buttons = quizOptionsEl.querySelectorAll('.option-btn');
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === qObj.correct) {
+          btn.classList.add('correct-choice');
+          btn.innerHTML += '<span>✅</span>';
+        } else if (idx === chosenIdx && !isCorrect) {
+          btn.classList.add('wrong-choice');
+          btn.innerHTML += '<span>❌</span>';
+        }
+      });
+
+      quizFeedbackEl.className = `feedback-panel visible ${isCorrect ? 'success' : 'error'}`;
+      quizFeedbackHeaderEl.textContent = isCorrect ? "🎉 Correct!" : "🚨 Incorrect!";
+      quizFeedbackExpEl.textContent = qObj.explanation;
+      quizNextBtn.style.display = 'inline-flex';
+    }
+
+    quizNextBtn.addEventListener('click', () => {
+      if (quizIndex < activeQuizQuestions.length - 1) {
+        quizIndex++;
+        renderQuizQuestion();
+      } else {
+        renderQuizSummary();
+      }
+    });
+
+    function renderQuizSummary() {
+      quizActiveContainer.style.display = 'none';
+      quizSummaryContainer.style.display = 'block';
+
+      if (bestQuizScore === null || quizScore > bestQuizScore) {
+        bestQuizScore = quizScore;
+        Storage.save({ bestQuizScore });
+        updateBestScoreBadge();
+      }
+
+      const pct = Math.round((quizScore / activeQuizQuestions.length) * 100);
+      let verdict = "Keep practising! Review the 4 Golden Rules and try again.";
+      if (pct >= 80) verdict = "Outstanding A-Level mastery! Ready for OCR A exam questions.";
+      else if (pct >= 60) verdict = "Solid effort! Watch out for balanced forces acting on the same object.";
+
+      const breakdownHtml = Object.entries(quizTopicStats).map(([topic, st]) => `
+        <div style="display: flex; justify-content: space-between; padding: 0.55rem 0.85rem; border-bottom: 1px solid var(--border-color);">
+          <strong>${topic}</strong>
+          <span>${st.correct} / ${st.total}</span>
+        </div>
+      `).join('');
+
+      quizSummaryContainer.innerHTML = `
+        <div class="score-circle">
+          <span class="big-num">${quizScore}/${activeQuizQuestions.length}</span>
+          <span class="small-den">${pct}%</span>
+        </div>
+        <h3 style="font-size: 1.4rem; margin-bottom: 0.4rem;">Quiz Complete!</h3>
+        <p style="color: var(--text-secondary); max-width: 520px; margin: 0 auto 1.5rem;">${verdict}</p>
+        <div style="max-width: 440px; margin: 0 auto 1.75rem; background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: var(--radius-md); overflow: hidden; text-align: left;">
+          ${breakdownHtml}
+        </div>
+        <button class="btn btn-primary" id="retake-quiz-btn" type="button">🔄 Retake New Quiz</button>
+      `;
+
+      document.getElementById('retake-quiz-btn').addEventListener('click', startNewQuiz);
+    }
+
+    startNewQuiz();
+
+    /* ========================================================================
+       11. SECTION 5 LOGIC: WORKSHEET & 2-UP A5 EXIT TICKET GENERATOR
+       ======================================================================== */
+    let wsMode = 'student'; // 'student' | 'teacher' | 'exit-student' | 'exit-ms'
+    let currentWsSet = { partA: [], partB: [], partC: [], exitSet: [] };
+
+    const wsModeButtons = document.querySelectorAll('.ws-mode-btn');
+    const printableSheetEl = document.getElementById('printable-sheet-content');
+
+    function pickRandom(arr, count) {
+      return [...arr].sort(() => Math.random() - 0.5).slice(0, count);
+    }
+
+    function generateFreshWorksheetSet() {
+      currentWsSet = {
+        partA: pickRandom(WS_BANK_PART_A, 3),
+        partB: pickRandom(WS_BANK_PART_B, 2),
+        partC: pickRandom(WS_BANK_PART_C, 2),
+        exitSet: pickRandom(EXIT_TICKET_SETS, 1)[0]
+      };
+      renderPrintableSheet();
+    }
+
+    function renderExitTicketView(isTeacherMs) {
+      function buildSingleSlip(copyLabel) {
+        const qHtml = currentWsSet.exitSet.map(item => {
+          if (!isTeacherMs) {
+            return `
+              <div class="exit-q-item">
+                <strong>${item.q}</strong>
+                <div class="answer-line"></div>
+                <div class="answer-line"></div>
+              </div>
+            `;
+          } else {
+            return `
+              <div class="exit-q-item">
+                <strong>${item.q}</strong>
+                <div class="ms-box" style="padding: 0.45rem 0.65rem; font-size: 0.82rem;">
+                  <span class="ms-tag">&check;</span> ${item.ans}
+                </div>
+              </div>
+            `;
+          }
+        }).join('');
+
+        return `
+          <div class="exit-ticket-slip">
+            <div class="exit-slip-header">
+              <div>
+                <h3>St Romero's Physics &bull; Exit Ticket</h3>
+                <span style="font-size: 0.74rem; color: #4B5563; font-weight: 700;">OCR A (H556) &bull; Newton's 3rd Law Plenary</span>
+              </div>
+              <span class="exit-slip-badge">${isTeacherMs ? 'MARK SCHEME' : copyLabel}</span>
+            </div>
+            <div class="exit-meta-line">
+              <span>Name: _____________________</span>
+              <span>Score: ___ / 5</span>
+            </div>
+            ${qHtml}
+            <div class="exit-confidence-bar">
+              <span>How confident are you?</span>
+              <span>&#9744; Red &nbsp; &#9744; Amber &nbsp; &#9744; Green</span>
+            </div>
+          </div>
+        `;
+      }
+
+      printableSheetEl.innerHTML = `
+        <div class="no-print" style="margin-bottom: 1rem; font-size: 0.86rem; color: #4B5563; font-weight: 600;">
+          ✂️ <strong>Teacher Tip:</strong> Designed to print 2-up on a single sheet of A4 paper—slice vertically down the centre for two instant 5-minute plenary slips.
+        </div>
+        <div class="exit-ticket-grid">
+          ${buildSingleSlip('COPY A')}
+          ${buildSingleSlip('COPY B')}
+        </div>
+      `;
+    }
+
+    function renderPrintableSheet() {
+      if (wsMode === 'exit-student' || wsMode === 'exit-ms') {
+        renderExitTicketView(wsMode === 'exit-ms');
+        return;
+      }
+
+      const isTeacher = wsMode === 'teacher';
+      const totalMarks =
+        currentWsSet.partA.reduce((s, q) => s + q.marks, 0) +
+        currentWsSet.partB.reduce((s, q) => s + q.marks, 0) +
+        currentWsSet.partC.reduce((s, q) => s + q.marks, 0);
+
+      let qCounter = 1;
+
+      function buildQuestionBlock(item) {
+        const num = qCounter++;
+        const svgHtml = item.svg ? `<div class="ws-diagram-wrap">${item.svg}</div>` : '';
+
+        if (!isTeacher) {
+          let linesHtml = '';
+          for (let i = 0; i < item.lines; i++) {
+            linesHtml += `<div class="answer-line"></div>`;
+          }
+          return `
+            <div class="ws-question">
+              <div class="ws-q-header">
+                <div><span>${num}.</span> ${item.q}</div>
+                <div class="ws-marks">[${item.marks}]</div>
+              </div>
+              ${svgHtml}
+              <div class="answer-lines">${linesHtml}</div>
+            </div>
+          `;
+        } else {
+          const pointsHtml = item.ms.map(pt => `<div class="ms-point"><span class="ms-tag">&bull;</span> ${pt}</div>`).join('');
+          return `
+            <div class="ws-question">
+              <div class="ws-q-header">
+                <div><span>${num}.</span> ${item.q}</div>
+                <div class="ws-marks">[${item.marks}]</div>
+              </div>
+              ${svgHtml}
+              <div class="ms-box">
+                ${pointsHtml}
+                <div class="ms-note">Examiner Guidance: ${item.note}</div>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      const headerMeta = !isTeacher
+        ? `
+          <div class="student-meta-grid">
+            <div>Name: _______________________</div>
+            <div>Class: Year 12 Physics</div>
+            <div>Date: ____________ &nbsp; Score: ___ / ${totalMarks}</div>
+          </div>
+        `
+        : `
+          <div class="student-meta-grid" style="background: #FEF2F2; border-color: #FECACA;">
+            <div><strong>CONFIDENTIAL: TEACHER MARK SCHEME</strong></div>
+            <div>Specification: OCR A (H556) 3.5.1</div>
+            <div>Total Available Marks: ${totalMarks}</div>
+          </div>
+        `;
+
+      printableSheetEl.innerHTML = `
+        <div class="sheet-header">
+          <div class="sheet-title-block">
+            <h2>St Romero's Science Department &mdash; Newton's Third Law</h2>
+            <p>OCR A Level Physics (H556) &bull; Module 3.5.1: Dynamics &amp; Interaction Pairs ${isTeacher ? '(MARK SCHEME)' : ''}</p>
+          </div>
+          <div style="font-weight: 800; font-size: 0.9rem; border: 2px solid #111115; padding: 0.35rem 0.75rem; border-radius: 4px;">
+            ${isTeacher ? 'TEACHER COPY' : 'STUDENT WORKSHEET'}
+          </div>
+        </div>
+
+        ${headerMeta}
+
+        <div class="ws-section-banner">Section A: Identifying Newton's Third Law Pairs (State magnitude, direction, type &amp; objects)</div>
+        ${currentWsSet.partA.map(buildQuestionBlock).join('')}
+
+        <div class="ws-section-banner">Section B: Explaining Misconceptions (Newton's 1st Law vs. Newton's 3rd Law)</div>
+        ${currentWsSet.partB.map(buildQuestionBlock).join('')}
+
+        <div class="ws-section-banner">Section C: Diagram Analysis &amp; Multi-Body Applications</div>
+        ${currentWsSet.partC.map(buildQuestionBlock).join('')}
+      `;
+    }
+
+    function setWsMode(mode, activeBtnId) {
+      wsMode = mode;
+      wsModeButtons.forEach(b => b.classList.remove('active-mode'));
+      document.getElementById(activeBtnId).classList.add('active-mode');
+      renderPrintableSheet();
+    }
+
+    document.getElementById('btn-student-ws').addEventListener('click', () => setWsMode('student', 'btn-student-ws'));
+    document.getElementById('btn-teacher-ms').addEventListener('click', () => setWsMode('teacher', 'btn-teacher-ms'));
+    document.getElementById('btn-exit-student').addEventListener('click', () => setWsMode('exit-student', 'btn-exit-student'));
+    document.getElementById('btn-exit-ms').addEventListener('click', () => setWsMode('exit-ms', 'btn-exit-ms'));
+    document.getElementById('btn-new-ws').addEventListener('click', generateFreshWorksheetSet);
+    document.getElementById('btn-print-ws').addEventListener('click', () => window.print());
+
+    generateFreshWorksheetSet();
+  </script>
+</body>
+</html>
