@@ -3538,9 +3538,19 @@
     const sbFeedbackHeaderEl = document.getElementById('sb-feedback-header');
     const sbFeedbackExpEl = document.getElementById('sb-feedback-exp');
 
+    function shuffleOptions(items) {
+      const copy = [...items];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
     function populateSelect(sel, items, placeholder) {
+      const randomized = shuffleOptions(items);
       sel.innerHTML = `<option value="">-- ${placeholder} --</option>` +
-        items.map(val => `<option value="${val}">${val}</option>`).join('');
+        randomized.map(val => `<option value="${val}">${val}</option>`).join('');
     }
 
     function renderSentenceBuilder() {
